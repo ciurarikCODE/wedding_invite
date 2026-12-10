@@ -1,0 +1,452 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   3D ENVELOPE
+   Layers (back → front):
+     .env-back      inside of the envelope, sage liner          z 1
+     .env-flap      (after opening: folded back behind the card) z 2
+     .env-card      the invitation card with the photograph      z 3
+     .env-pocket    side flaps + bottom flap (the front pocket)  z 4
+     .env-flap      (closed: lying over the pocket)              z 5
+     .env-seal      wax seal on the flap tip                     z 6
+   The flap is the only true 3D element: it carries its own perspective() so
+   z-index ordering stays predictable on every browser (incl. iOS Safari).
+   ───────────────────────────────────────────────────────────────────────────── */
+
+.env-scene {
+  --env-w: min(86vw, 38rem, calc(56svh * 1.47));
+  --env-h: calc(var(--env-w) * 0.68);
+  --env-paper-hi: #f5efe3;
+  --env-paper: #eee6d6;
+  --env-paper-lo: #e4d9c5;
+  --grain: url("/images/textures/paper-grain.svg");
+
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.env-backdrop {
+  position: absolute;
+  inset: 0;
+  background-color: #efe7d9;
+  background-image:
+    radial-gradient(120% 70% at 16% -6%, rgb(255 248 230 / 0.95), rgb(255 248 230 / 0) 58%),
+    radial-gradient(110% 85% at 50% 52%, rgb(120 92 55 / 0) 45%, rgb(120 92 55 / 0.2) 100%),
+    var(--grain),
+    linear-gradient(180deg, #f5efe4 0%, #ebe2d2 100%);
+  background-size: auto, auto, 240px 240px, auto;
+}
+
+.env-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(1.75rem, 6svh, 3.25rem);
+  padding: 1.5rem 1rem;
+  text-align: center;
+}
+
+.env-greeting {
+  max-width: 19ch;
+  font-family: var(--font-serif);
+  font-size: clamp(1.4rem, 5.2vw, 2rem);
+  font-style: italic;
+  font-weight: 350;
+  line-height: 1.25;
+  color: var(--color-ink);
+  text-wrap: balance;
+}
+
+.env-greeting-eyebrow {
+  display: block;
+  margin-bottom: 0.9rem;
+  color: var(--color-gold-deep);
+}
+
+/* The whole envelope is one big, touch-friendly button. */
+.env-button {
+  all: unset;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(2rem, 6svh, 3.25rem);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.env-button:focus-visible .envelope {
+  outline: 1.5px solid var(--color-gold);
+  outline-offset: 10px;
+}
+
+.env-button span {
+  display: block;
+}
+
+.env-holder {
+  position: relative;
+}
+
+.env-float {
+  position: relative;
+  z-index: 1;
+  perspective: 1400px;
+  will-change: transform;
+}
+
+.env-tilt {
+  position: relative;
+  will-change: transform;
+}
+
+.envelope {
+  position: relative;
+  width: var(--env-w);
+  height: var(--env-h);
+  will-change: transform;
+}
+
+.env-ground {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: calc(var(--env-h) * -0.16);
+  height: calc(var(--env-h) * 0.22);
+  background: radial-gradient(closest-side, rgb(74 52 26 / 0.3), rgb(74 52 26 / 0));
+  pointer-events: none;
+}
+
+/* ── Inside back + liner ─────────────────────────────────────────────────── */
+
+.env-back {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #ddd1bb 0%, #d4c7af 100%);
+  box-shadow:
+    0 0 0 0.5px rgb(74 52 26 / 0.16),
+    0 1px 1px rgb(74 52 26 / 0.08),
+    0 18px 36px -16px rgb(74 52 26 / 0.38),
+    0 44px 70px -34px rgb(74 52 26 / 0.34);
+}
+
+.env-liner {
+  position: absolute;
+  background-color: #c7cbb5;
+  background-image:
+    repeating-linear-gradient(45deg, rgb(163 134 79 / 0.26) 0 1px, transparent 1px 13px),
+    repeating-linear-gradient(-45deg, rgb(163 134 79 / 0.26) 0 1px, transparent 1px 13px),
+    linear-gradient(180deg, rgb(255 255 255 / 0.18), rgb(0 0 0 / 0.06));
+}
+
+.env-back .env-liner {
+  inset: 4% 4% 40% 4%;
+  box-shadow: inset 0 14px 22px -12px rgb(60 42 20 / 0.45);
+}
+
+/* ── Invitation card ─────────────────────────────────────────────────────── */
+
+.env-card {
+  position: absolute;
+  left: 4.5%;
+  right: 4.5%;
+  top: 5.5%;
+  height: 88%;
+  z-index: 3;
+  padding: 3.4%;
+  border-radius: 2px;
+  background-color: var(--color-paper);
+  background-image: var(--grain);
+  background-size: 240px 240px;
+  box-shadow:
+    0 1px 2px rgb(74 52 26 / 0.12),
+    0 10px 26px -12px rgb(74 52 26 / 0.3);
+  will-change: transform;
+}
+
+.env-card-photo {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--color-champagne);
+}
+
+.env-card-photo::after {
+  /* a fine gold rule printed around the photograph */
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1px solid rgb(251 248 242 / 0.55);
+  pointer-events: none;
+}
+
+.env-card-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ── Front pocket ────────────────────────────────────────────────────────── */
+
+.env-pocket {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.env-pocket > span,
+.env-pocket > span > span {
+  position: absolute;
+  inset: 0;
+}
+
+.env-pocket-left {
+  filter: drop-shadow(1px 0 1.5px rgb(74 52 26 / 0.16));
+}
+.env-pocket-left > span {
+  clip-path: polygon(0 0, 52% 55%, 0 100%);
+  border-radius: 3px 0 0 3px;
+  background-image: var(--grain), linear-gradient(98deg, var(--env-paper-hi) 0%, var(--env-paper) 100%);
+  background-size: 240px 240px, auto;
+}
+
+.env-pocket-right {
+  filter: drop-shadow(-1px 0 1.5px rgb(74 52 26 / 0.16));
+}
+.env-pocket-right > span {
+  clip-path: polygon(100% 0, 48% 55%, 100% 100%);
+  border-radius: 0 3px 3px 0;
+  background-image: var(--grain), linear-gradient(262deg, var(--env-paper) 0%, var(--env-paper-lo) 100%);
+  background-size: 240px 240px, auto;
+}
+
+.env-pocket-bottom {
+  filter: drop-shadow(0 -1.5px 2px rgb(74 52 26 / 0.2));
+}
+.env-pocket-bottom > span {
+  clip-path: polygon(0 100%, 0 99%, 45% 52%, 50% 49.5%, 55% 52%, 100% 99%, 100% 100%);
+  border-radius: 0 0 3px 3px;
+  background-image: var(--grain), linear-gradient(0deg, var(--env-paper-hi) 0%, var(--env-paper) 100%);
+  background-size: 240px 240px, auto;
+}
+
+/* ── Top flap (two-sided) ────────────────────────────────────────────────── */
+
+.env-flap {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 58%;
+  z-index: 5;
+  transform-origin: 50% 0;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.env-flap-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* Gently rounded tip: points hug the straight edges then curve through the apex. */
+.env-flap-outer {
+  clip-path: polygon(0 0, 100% 0, 55% 90%, 52.8% 94.8%, 51% 97.6%, 50% 98.2%, 49% 97.6%, 47.2% 94.8%, 45% 90%);
+  border-radius: 3px 3px 0 0;
+  background-image:
+    var(--grain),
+    linear-gradient(180deg, rgb(255 255 255 / 0.35) 0%, rgb(255 255 255 / 0) 14%),
+    linear-gradient(180deg, var(--env-paper-hi) 0%, var(--env-paper) 100%);
+  background-size: 240px 240px, auto, auto;
+}
+
+.env-flap-inner {
+  transform: rotateX(180deg);
+  clip-path: polygon(0 100%, 100% 100%, 55% 10%, 52.8% 5.2%, 51% 2.4%, 50% 1.8%, 49% 2.4%, 47.2% 5.2%, 45% 10%);
+  background-image: var(--grain), linear-gradient(0deg, var(--env-paper) 0%, var(--env-paper-lo) 100%);
+  background-size: 240px 240px, auto;
+}
+
+.env-flap-inner .env-liner {
+  inset: 0;
+  clip-path: polygon(4% 100%, 96% 100%, 53.6% 16%, 51.6% 12.4%, 50% 11.6%, 48.4% 12.4%, 46.4% 16%);
+}
+
+/* Light falloff while the flap turns (animated: opacity only). */
+.env-flap-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(60 42 20 / 0.05), rgb(60 42 20 / 0.32));
+  opacity: 0;
+}
+
+/* Soft shadow the closed flap casts onto the pocket (static, fades out). */
+.env-flap-shadow {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 58%;
+  z-index: 5;
+  filter: blur(3px);
+  transform: translateY(3px);
+  pointer-events: none;
+}
+.env-flap-shadow > span {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(2% 0, 98% 0, 55% 90%, 50% 98%, 45% 90%);
+  background: rgb(74 52 26 / 0.3);
+}
+
+/* ── Wax seal ────────────────────────────────────────────────────────────── */
+
+.env-seal {
+  position: absolute;
+  left: 50%;
+  top: 57%;
+  z-index: 6;
+  width: calc(var(--env-w) * 0.21);
+  min-width: 66px;
+  max-width: 112px;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  filter: drop-shadow(0 3px 3px rgb(40 30 15 / 0.32)) drop-shadow(0 1px 1px rgb(40 30 15 / 0.25));
+}
+
+.env-seal-whole,
+.env-seal-half {
+  position: absolute;
+  inset: 0;
+}
+
+.env-seal-half {
+  visibility: hidden;
+}
+.env-seal-half--left {
+  clip-path: polygon(0 0, 53% 0, 47% 20%, 56% 38%, 45% 58%, 54% 78%, 48% 100%, 0 100%);
+}
+.env-seal-half--right {
+  clip-path: polygon(53% 0, 100% 0, 100% 100%, 48% 100%, 54% 78%, 45% 58%, 56% 38%, 47% 20%);
+}
+
+/* A slow breathing halo invites the tap. */
+.env-seal-halo {
+  position: absolute;
+  inset: -8%;
+  border-radius: 50%;
+  border: 1px solid rgb(163 134 79 / 0.55);
+  opacity: 0;
+  animation: env-halo 2.8s var(--ease-silk) 1.2s infinite;
+}
+
+.env-scene:not([data-state="sealed"]) .env-seal-halo {
+  animation: none;
+  opacity: 0;
+}
+
+@keyframes env-halo {
+  0% {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  35% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.45);
+  }
+}
+
+/* ── Call to action ──────────────────────────────────────────────────────── */
+
+.env-cta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+  color: var(--color-ink);
+}
+
+.env-cta-line {
+  width: 2.5rem;
+  height: 1px;
+  background: var(--color-gold);
+  transform-origin: center;
+  animation: env-line 2.8s var(--ease-silk) infinite;
+}
+
+@keyframes env-line {
+  0%,
+  100% {
+    transform: scaleX(0.35);
+    opacity: 0.5;
+  }
+  50% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+.env-hint {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1rem;
+  color: var(--color-ink-soft);
+}
+
+/* ── Photo that lifts off the card and becomes the introduction ─────────── */
+
+.env-reveal {
+  position: fixed;
+  z-index: 2;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+  will-change: left, top, width, height;
+}
+
+.env-reveal img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.env-skip {
+  position: absolute;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  z-index: 3;
+  padding: 0.75rem 1rem;
+  color: var(--color-ink-soft);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+.env-scene[data-state="opening"] .env-skip {
+  opacity: 0.8;
+  pointer-events: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .env-seal-halo,
+  .env-cta-line {
+    animation: none;
+  }
+  .env-seal-halo {
+    display: none;
+  }
+}

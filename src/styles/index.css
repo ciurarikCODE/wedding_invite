@@ -1,0 +1,201 @@
+@import "tailwindcss";
+@import "@fontsource-variable/cormorant-garamond";
+@import "@fontsource-variable/cormorant-garamond/wght-italic.css";
+@import "@fontsource-variable/jost";
+@import "./envelope.css";
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Design tokens — "Luxury Editorial Wedding"
+   Palette sampled from the couple's photographs: warm ivory paper, champagne,
+   the sand of the suit, antique gold, and the sage of ribbons and foliage.
+   ───────────────────────────────────────────────────────────────────────────── */
+@theme {
+  --color-paper: #fbf8f2;
+  --color-ivory: #f6f1e8;
+  --color-champagne: #ece2d0;
+  --color-sand: #cdbb9e;
+  --color-gold: #a3864f; /* hairlines, ornaments, large type only */
+  --color-gold-deep: #7c6338; /* small text on ivory (WCAG AA) */
+  --color-ink: #2a241f;
+  --color-ink-soft: #5c5248;
+  --color-sage: #8b977a;
+  --color-sage-deep: #5e6a50;
+  --color-night: #1b1714;
+
+  --font-serif: "Cormorant Garamond Variable", "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
+  --font-sans: "Jost Variable", "Jost", ui-sans-serif, system-ui, sans-serif;
+
+  --ease-silk: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html {
+    background-color: var(--color-ivory);
+    color: var(--color-ink);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    /* Reserve the scrollbar gutter so locking scroll during the envelope never shifts layout. */
+    scrollbar-gutter: stable;
+  }
+
+  html.is-locked {
+    overflow: hidden;
+  }
+
+  body {
+    min-height: 100svh;
+    font-family: var(--font-sans);
+    font-weight: 380;
+    /* clip (not hidden) prevents horizontal overflow without breaking position: sticky */
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background: var(--color-champagne);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 1.5px solid var(--color-gold);
+    outline-offset: 4px;
+  }
+
+  img {
+    -webkit-user-drag: none;
+    user-select: none;
+  }
+}
+
+/* ── Surfaces ─────────────────────────────────────────────────────────────── */
+
+@utility paper {
+  background-color: var(--color-ivory);
+  background-image: url("/images/textures/paper-grain.svg");
+  background-size: 240px 240px;
+}
+
+@utility paper-night {
+  background-color: var(--color-night);
+  background-image: url("/images/textures/paper-grain.svg");
+  background-size: 240px 240px;
+  background-blend-mode: soft-light;
+}
+
+/* ── Typography ───────────────────────────────────────────────────────────── */
+
+/* Small spaced capitals — the stationery "detail" voice. */
+@utility eyebrow {
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+  font-weight: 420;
+  letter-spacing: 0.32em;
+  line-height: 1.6;
+  text-transform: uppercase;
+}
+
+/* Large, light serif — the editorial "display" voice. */
+@utility display {
+  font-family: var(--font-serif);
+  font-weight: 300;
+  line-height: 0.92;
+  letter-spacing: -0.01em;
+}
+
+@utility lede {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 350;
+  line-height: 1.35;
+}
+
+/* ── Ornaments ────────────────────────────────────────────────────────────── */
+
+@utility hairline-v {
+  display: block;
+  width: 1px;
+  background: linear-gradient(to bottom, transparent, currentColor 22%, currentColor 78%, transparent);
+  opacity: 0.55;
+}
+
+@utility hairline-h {
+  display: block;
+  height: 1px;
+  background: linear-gradient(to right, transparent, currentColor 18%, currentColor 82%, transparent);
+  opacity: 0.55;
+}
+
+/* Arch-topped frame — echoes the church windows and the draped ceremony arch. */
+@utility arch {
+  border-radius: 999px 999px 0 0;
+}
+
+@utility tabular {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* ── Scroll cue ───────────────────────────────────────────────────────────── */
+
+.scroll-cue > span {
+  animation: scroll-cue 2.6s var(--ease-silk) infinite;
+}
+
+@keyframes scroll-cue {
+  0% {
+    transform: translateY(-100%);
+  }
+  60%,
+  100% {
+    transform: translateY(100%);
+  }
+}
+
+/* ── Countdown digits ─────────────────────────────────────────────────────── */
+
+.digit {
+  position: relative;
+  display: inline-block;
+  width: 0.56em;
+  text-align: center;
+}
+
+.digit > span {
+  display: inline-block;
+}
+
+.digit-in {
+  animation: digit-in 0.7s var(--ease-silk) both;
+}
+
+.digit-out {
+  position: absolute;
+  inset: 0;
+  animation: digit-out 0.7s var(--ease-silk) both;
+}
+
+@keyframes digit-in {
+  from {
+    transform: translateY(55%);
+    opacity: 0;
+  }
+}
+
+@keyframes digit-out {
+  to {
+    transform: translateY(-55%);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-cue > span,
+  .digit-in {
+    animation: none;
+  }
+  .digit-out {
+    display: none;
+  }
+}
