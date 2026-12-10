@@ -1,7 +1,7 @@
 import { Fragment, useState } from 'react';
 import { wedding } from '../../config/wedding.config';
 import { useCountdown } from '../../hooks/useCountdown';
-import { countdownTarget, coupleTitle } from '../../lib/wedding';
+import { countdownTarget, coupleTitle, weddingDayEnd } from '../../lib/wedding';
 
 /**
  * A single digit. When it changes, the old digit lifts away and the new one rises
@@ -39,11 +39,16 @@ function Digits({ value }: { value: number }) {
   );
 }
 
+/** Numerals and separators share one size so the separators can be measured in em. */
+const NUMERAL_SIZE = 'text-[clamp(2.75rem,11vw,4.5rem)]';
+
 export function Countdown() {
-  const { days, hours, minutes, seconds, done } = useCountdown(countdownTarget);
+  const { days, hours, minutes, seconds, done, now } = useCountdown(countdownTarget);
   const { labels, messages } = wedding;
 
   if (done) {
+    // "Today is the big day" stops being true when the day is over.
+    if (now >= weddingDayEnd.getTime()) return null;
     return <p className="lede text-[clamp(1.75rem,6vw,2.5rem)] text-ink">{messages.countdownDone}</p>;
   }
 
@@ -59,16 +64,24 @@ export function Countdown() {
       role="timer"
       aria-live="off"
       aria-label={`${days} ${labels.days}, ${hours} ${labels.hours}, ${minutes} ${labels.minutes} — ${coupleTitle}`}
-      className="flex items-stretch justify-center lg:justify-start"
+      className="flex items-start justify-center lg:justify-start"
     >
       {units.map((unit, i) => (
         <Fragment key={unit.label}>
-          {i > 0 && <span aria-hidden="true" className="hairline-v mx-[clamp(0.6rem,3.2vw,1.75rem)] text-gold" />}
-          <div className="flex min-w-[3.6rem] flex-col items-center">
-            <span className="display tabular text-[clamp(2.5rem,10.5vw,4.25rem)] text-ink">
+          {i > 0 && (
+            // A short gold hairline beside the numerals only — no boxes, no full-height rules.
+            <span
+              aria-hidden="true"
+              className={`${NUMERAL_SIZE} mx-[clamp(0.55rem,3vw,1.6rem)] mt-[0.16em] h-[0.74em] w-px bg-gold/45`}
+            />
+          )}
+          <div data-count-unit className="flex min-w-[3.4rem] flex-col items-center">
+            <span className={`display tabular ${NUMERAL_SIZE} text-ink`}>
               <Digits value={unit.value} />
             </span>
-            <span className="eyebrow mt-2 text-[0.6rem] text-ink-soft sm:text-[0.6875rem]">{unit.label}</span>
+            <span className="eyebrow mt-3 text-[0.58rem] tracking-[0.28em] text-ink-soft sm:text-[0.65rem]">
+              {unit.label}
+            </span>
           </div>
         </Fragment>
       ))}

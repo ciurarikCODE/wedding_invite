@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { frameToFullBleed, parallax, revealOnScroll, useScrollMotion } from '../../animations/scrollAnimations';
+import { frameToFullBleed, inkReveal, parallax, useScrollMotion } from '../../animations/scrollAnimations';
 import type { Venue } from '../../config/wedding.config';
 import { googleMapsUrl } from '../../lib/maps';
 import { venueDateTime } from '../../lib/wedding';
@@ -10,7 +10,7 @@ interface LocationSectionProps {
   id: string;
   venue: Venue;
   /**
-   * The surface the scene emerges from. "light": a framed print on ivory paper widens
+   * The surface the scene emerges from. "light": a framed print on the ivory paper widens
    * into the cinematic scene. "dark": the scene fades up out of the night.
    */
   matte: 'light' | 'dark';
@@ -20,45 +20,58 @@ interface LocationSectionProps {
   overlapBelow?: boolean;
 }
 
+/** Venue names longer than this are set smaller so they stay a title, not a paragraph. */
+const LONG_NAME = 30;
+
 /**
  * A full-bleed cinematic venue scene: photograph with slow parallax, a warm gradient
- * for legibility that melts into the night tone below, and the venue details.
+ * that melts into the night tone below, a soft vignette where the text sits, and the
+ * venue details printed over it.
  */
 export function LocationSection({ id, venue, matte, align = 'center', overlapBelow = false }: LocationSectionProps) {
   const root = useRef<HTMLElement>(null);
   const titleId = `${id}-title`;
+  const start = align === 'start';
+  const longName = venue.name.length > LONG_NAME;
 
   useScrollMotion(root, () => {
     frameToFullBleed('[data-frame]', root.current, { fromScale: matte === 'light' ? 0.84 : 0.92 });
     parallax('[data-photo]', root.current, { from: -7, to: 7 });
-    revealOnScroll('[data-reveal]', { start: 'clamp(top 92%)' });
+    inkReveal('[data-ink]', { start: 'clamp(top 88%)', duration: 2.4, y: 18 });
   });
-
-  const start = align === 'start';
 
   return (
     <section
       ref={root}
       id={id}
       aria-labelledby={titleId}
-      className={`relative isolate overflow-hidden ${matte === 'light' ? 'paper' : 'bg-night'}`}
+      // Light: transparent, so the print lies on the page's own paper.
+      className={`relative isolate overflow-hidden ${matte === 'dark' ? 'paper-night' : ''}`}
     >
       {/* Scene */}
-      <div data-frame className="absolute inset-0 overflow-hidden bg-night will-change-transform">
+      <div
+        data-frame
+        className={`absolute inset-0 overflow-hidden bg-night will-change-transform ${
+          matte === 'light' ? 'shadow-[0_2.5rem_5rem_-2rem_rgb(42_36_31/0.45)]' : ''
+        }`}
+      >
         <div data-photo className="absolute inset-x-0 -top-[9%] h-[118%] will-change-transform">
           <ResponsiveImage image={venue.image} sizes="100vw" className="h-full w-full object-cover" />
         </div>
-        <div aria-hidden="true" className="absolute inset-0 bg-night/20" />
+        <div aria-hidden="true" className="absolute inset-0 bg-night/15" />
         <div
           aria-hidden="true"
-          className="absolute inset-0 [background:linear-gradient(to_top,var(--color-night)_0%,rgb(27_23_20/0.9)_24%,rgb(27_23_20/0.35)_58%,rgb(27_23_20/0.05)_100%)]"
+          className="absolute inset-0 [background:linear-gradient(to_top,var(--color-night)_0%,rgb(27_23_20/0.88)_22%,rgb(27_23_20/0.32)_56%,rgb(27_23_20/0.08)_100%)]"
         />
-        {start && (
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 hidden lg:block [background:linear-gradient(to_right,rgb(27_23_20/0.7)_0%,rgb(27_23_20/0)_62%)]"
-          />
-        )}
+        {/* A soft pool of shade behind the text: legible type, luminous photograph. */}
+        <div
+          aria-hidden="true"
+          className={`absolute inset-0 [background:radial-gradient(95%_48%_at_50%_70%,rgb(27_23_20/0.5),rgb(27_23_20/0)_100%)] ${
+            start
+              ? 'lg:[background:radial-gradient(60%_70%_at_18%_72%,rgb(27_23_20/0.62),rgb(27_23_20/0)_100%)]'
+              : 'lg:[background:radial-gradient(52%_48%_at_50%_66%,rgb(27_23_20/0.5),rgb(27_23_20/0)_100%)]'
+          }`}
+        />
       </div>
 
       {/* Details */}
@@ -70,27 +83,36 @@ export function LocationSection({ id, venue, matte, align = 'center', overlapBel
         } ${start ? 'lg:px-[8vw]' : ''}`}
       >
         <div
-          className={`mx-auto flex w-full max-w-3xl flex-col items-center text-center ${
+          data-ink="down"
+          className={`mx-auto flex w-full max-w-3xl flex-col items-center py-2 text-center ${
             start ? 'lg:mx-0 lg:max-w-xl lg:items-start lg:text-left' : ''
           }`}
         >
-          <p data-reveal className="eyebrow text-champagne">
-            {venue.title}
-          </p>
+          <p className="eyebrow text-champagne">{venue.title}</p>
 
-          <h2 id={titleId} data-reveal className="display mt-5 text-[clamp(2.9rem,12vw,6.25rem)] text-balance">
+          <h2
+            id={titleId}
+            className={`display mt-5 text-balance [text-shadow:0_2px_28px_rgb(27_23_20/0.45)] ${
+              longName
+                ? 'max-w-[18ch] text-[clamp(2.4rem,9.6vw,4.9rem)] leading-[0.98]'
+                : 'text-[clamp(2.9rem,12vw,6.25rem)]'
+            }`}
+          >
             {venue.name}
           </h2>
 
-          <p data-reveal className="mt-8 flex items-center gap-5">
+          <p className="mt-8 flex items-center gap-5">
             <span aria-hidden="true" className="h-px w-10 bg-gold" />
-            <time dateTime={venueDateTime(venue)} className="display tabular text-[clamp(2.4rem,9vw,3.6rem)]">
+            <time
+              dateTime={venueDateTime(venue)}
+              className="display tabular text-[clamp(2.4rem,9vw,3.6rem)] [text-shadow:0_2px_24px_rgb(27_23_20/0.4)]"
+            >
               {venue.time}
             </time>
             <span aria-hidden="true" className="h-px w-10 bg-gold" />
           </p>
 
-          <address data-reveal className="mt-7 text-[0.95rem] leading-relaxed tracking-[0.04em] text-ivory/85 not-italic">
+          <address className="mt-6 text-[1rem] leading-relaxed tracking-[0.04em] text-ivory/90 not-italic">
             {venue.address.map((line) => (
               <span key={line} className="block">
                 {line}
@@ -99,12 +121,12 @@ export function LocationSection({ id, venue, matte, align = 'center', overlapBel
           </address>
 
           {venue.details?.map((detail) => (
-            <p key={detail} data-reveal className="lede mt-4 max-w-[36ch] text-[1.2rem] text-ivory/75">
+            <p key={detail} className="lede mt-4 max-w-[36ch] text-[1.2rem] text-ivory/80">
               {detail}
             </p>
           ))}
 
-          <div data-reveal className="mt-10">
+          <div className="mt-10">
             <MapsButton href={googleMapsUrl(venue)} venueName={venue.name} />
           </div>
         </div>

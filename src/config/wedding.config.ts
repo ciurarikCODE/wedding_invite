@@ -10,9 +10,13 @@
  *  • To translate the invitation (e.g. to Romanian), change `locale` to "ro-RO"
  *    and translate the strings in `messages` and `labels`.
  *
- *  ⚠ PLACEHOLDERS — replace before sending:
- *    names, date, times, both venues (name, address, coordinates),
- *    and the church/restaurant photos (currently Unsplash stand-ins).
+ *  ⚠ STILL TO CONFIRM before sending (each one is marked TODO below):
+ *    • couple first names
+ *    • ceremony: the church's official name and its map pin
+ *    • reception: street address and map pin
+ *    • the church photograph — photos/church/church.jpg is an Unsplash stand-in,
+ *      and its `alt` text describes that stand-in, not the real church
+ *    • countdownTime: the countdown currently ends at 07:00, not at the ceremony
  */
 
 // ── Types ────────────────────────────────────────────────────────────────────
@@ -129,6 +133,8 @@ export const wedding: WeddingConfig = {
 
   date: '2027-07-25',
   utcOffset: '+03:00', // Romania, summer time (EEST)
+  // The countdown reaches zero at 07:00 on the wedding day. TODO: confirm — delete this
+  // line to count down to the start of the religious ceremony (ceremony.time) instead.
   countdownTime: '07:00',
 
   ceremony: {
@@ -137,9 +143,13 @@ export const wedding: WeddingConfig = {
     time: '15:00',
     address: ['Strada Ștefan cel Mare 58', 'Vaslui, România'],
     maps: {
-      coordinates: { lat: 46.63257083770557, lng: 27.73025655624618 }, // TODO: exact coordinates of the church
+      // TODO: exact coordinates of the church. On OpenStreetMap this pin falls on the public
+      // finance office building on Ștefan cel Mare street; OSM places the church ~140 m
+      // north-east (46.63359, 27.73133). Re-copy the pin from Google Maps to be sure.
+      coordinates: { lat: 46.63257083770557, lng: 27.73025655624618 },
     },
     image: {
+      // TODO: placeholder photo (Unsplash) — replace photos/church/church.jpg and update `alt`.
       src: 'church/church',
       alt: 'Razele soarelui pătrund prin ferestrele arcuite ale bisericii, peste un candelabru auriu',
       position: '50% 38%',
@@ -148,17 +158,17 @@ export const wedding: WeddingConfig = {
   },
 
   reception: {
-    title: 'Restaurant',
+    title: 'Restaurant "La Livadă"',
     name: "Grand'Or Ballroom",
     time: '19:00',
     address: ['DN24 Nr. 743', 'Muntenii de Jos, Vaslui'], // TODO: real address
     maps: {
-      coordinates: { lat: 46.62146760110247, lng: 27.75283047188964 }, // TODO: exact coordinates of the restaurant 46.62146760110247, 27.75283047188964
+      coordinates: { lat: 46.62146760110247, lng: 27.75283047188964 }, // TODO: confirm the pin is on the restaurant
     },
     image: {
       src: 'restaurant/restaurant',
-      alt: 'Masă festivă luminată de lumânări, cu cale albe, sub arcade de piatră',
-      position: '50% 55%',
+      alt: 'Salonul restaurantului: un candelabru mare de cristal sub tavanul drapat și mese rotunde cu flori albe și lumânări',
+      position: '50% 30%',
     },
     details: ['Locația dispune de parcare gratuită.'],
   },

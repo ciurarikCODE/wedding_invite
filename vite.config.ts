@@ -34,54 +34,79 @@ function invitationHead(): Plugin {
   const hero = generatedImages[wedding.images.hero.src];
   const heroSrcset = hero?.widths.map((w) => `./images/${wedding.images.hero.src}-${w}.avif ${w}w`).join(', ');
 
+  /**
+   * Fonts the envelope shows first (italic greeting, spaced-capital labels; latin-ext
+   * carries the Romanian ă â î ș ț). Without a preload the browser only discovers them
+   * after the script has run, and the greeting visibly swaps typeface while fading in.
+   */
+  const firstScreenFonts = [
+    /\/cormorant-garamond-latin-wght-italic-[^/]+\.woff2$/,
+    /\/cormorant-garamond-latin-ext-wght-italic-[^/]+\.woff2$/,
+    /\/jost-latin-wght-normal-[^/]+\.woff2$/,
+    /\/jost-latin-ext-wght-normal-[^/]+\.woff2$/,
+  ];
+
   return {
     name: 'invitation-head',
-    transformIndexHtml(html) {
-      const meta = (attr: 'name' | 'property', key: string, content: string): HtmlTagDescriptor => ({
-        tag: 'meta',
-        attrs: { [attr]: key, content },
-        injectTo: 'head',
-      });
-      const tags: HtmlTagDescriptor[] = [
-        meta('name', 'description', description),
-        meta('property', 'og:type', 'website'),
-        meta('property', 'og:title', couple),
-        meta('property', 'og:description', `${date} — ${wedding.messages.envelopeIntro}`),
-        meta('property', 'og:image', `${siteUrl}og-image.jpg`),
-        meta('property', 'og:image:width', '1200'),
-        meta('property', 'og:image:height', '630'),
-        meta('property', 'og:image:alt', wedding.images.hero.alt),
-        meta('name', 'twitter:card', 'summary_large_image'),
-        {
-          tag: 'link',
-          attrs: { rel: 'icon', type: 'image/svg+xml', href: `data:image/svg+xml,${encodeURIComponent(favicon)}` },
-          injectTo: 'head',
-        },
-      ];
-      if (siteUrl.startsWith('http')) tags.push(meta('property', 'og:url', siteUrl));
-      if (heroSrcset) {
-        tags.push({
-          tag: 'link',
-          attrs: {
-            rel: 'preload',
-            as: 'image',
-            type: 'image/avif',
-            imagesrcset: heroSrcset,
-            imagesizes: '(min-width: 1024px) 54vw, 100vw',
-            fetchpriority: 'high',
-          },
+    transformIndexHtml: {
+      order: 'post',
+      handler(html, ctx) {
+        const meta = (attr: 'name' | 'property', key: string, content: string): HtmlTagDescriptor => ({
+          tag: 'meta',
+          attrs: { [attr]: key, content },
           injectTo: 'head',
         });
-      }
-      const escapeHtml = (text: string) =>
-        text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-      return {
-        html: html
-          .replace('%INVITATION_TITLE%', escapeHtml(title))
-          .replace('%INVITATION_NOSCRIPT%', escapeHtml(wedding.messages.noScript))
-          .replace('<html lang="en">', `<html lang="${wedding.locale.split('-')[0]}">`),
-        tags,
-      };
+        const tags: HtmlTagDescriptor[] = [
+          meta('name', 'description', description),
+          meta('property', 'og:type', 'website'),
+          meta('property', 'og:locale', wedding.locale.replace('-', '_')),
+          meta('property', 'og:title', couple),
+          meta('property', 'og:description', `${date} — ${wedding.messages.envelopeIntro}`),
+          meta('property', 'og:image', `${siteUrl}og-image.jpg`),
+          meta('property', 'og:image:width', '1200'),
+          meta('property', 'og:image:height', '630'),
+          meta('property', 'og:image:alt', wedding.images.hero.alt),
+          meta('name', 'twitter:card', 'summary_large_image'),
+          {
+            tag: 'link',
+            attrs: { rel: 'icon', type: 'image/svg+xml', href: `data:image/svg+xml,${encodeURIComponent(favicon)}` },
+            injectTo: 'head',
+          },
+        ];
+        if (siteUrl.startsWith('http')) tags.push(meta('property', 'og:url', siteUrl));
+        // Fonts are only known after bundling (hashed names), so this runs in builds only.
+        for (const fileName of Object.keys(ctx.bundle ?? {})) {
+          if (!firstScreenFonts.some((pattern) => pattern.test(`/${fileName}`))) continue;
+          tags.push({
+            tag: 'link',
+            attrs: { rel: 'preload', as: 'font', type: 'font/woff2', href: `./${fileName}`, crossorigin: '' },
+            injectTo: 'head',
+          });
+        }
+        if (heroSrcset) {
+          tags.push({
+            tag: 'link',
+            attrs: {
+              rel: 'preload',
+              as: 'image',
+              type: 'image/avif',
+              imagesrcset: heroSrcset,
+              imagesizes: '(min-width: 1024px) 54vw, 100vw',
+              fetchpriority: 'high',
+            },
+            injectTo: 'head',
+          });
+        }
+        const escapeHtml = (text: string) =>
+          text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        return {
+          html: html
+            .replace('%INVITATION_TITLE%', escapeHtml(title))
+            .replace('%INVITATION_NOSCRIPT%', escapeHtml(wedding.messages.noScript))
+            .replace('<html lang="en">', `<html lang="${wedding.locale.split('-')[0]}">`),
+          tags,
+        };
+      },
     },
   };
 }

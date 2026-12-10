@@ -2,6 +2,7 @@ import { type RefObject, useEffect, useEffectEvent, useMemo, useRef, useState } 
 import {
   entrance,
   getEnvelopeParts,
+  handOver,
   idleFloat,
   openingTimeline,
   pointerTilt,
@@ -101,9 +102,12 @@ export function Envelope({ heroMediaRef, onReveal, onDone }: EnvelopeProps) {
       }
       const reveal = revealTimeline(p, target);
       reveal.eventCallback('onComplete', () => {
-        stateRef.current = 'leaving';
+        // The flying photo now covers the page photo exactly. Show the page photo
+        // underneath and dissolve the flying one away, so its edges melt into the
+        // paper instead of switching in a single frame.
+        go('leaving');
         onReveal();
-        onDone();
+        timelines.current.push(handOver(p, onDone));
       });
       timelines.current.push(reveal);
     });

@@ -1,5 +1,12 @@
 import { useRef } from 'react';
-import { drawLines, parallax, revealOnScroll, useScrollMotion } from '../../animations/scrollAnimations';
+import {
+  drawLines,
+  focusReveal,
+  parallax,
+  revealOnScroll,
+  settle,
+  useScrollMotion,
+} from '../../animations/scrollAnimations';
 import { Countdown } from '../../components/Countdown/Countdown';
 import { ResponsiveImage } from '../../components/ResponsiveImage/ResponsiveImage';
 import { wedding } from '../../config/wedding.config';
@@ -11,12 +18,16 @@ export function WeddingDate() {
 
   useScrollMotion(root, () => {
     revealOnScroll('[data-reveal]');
+    revealOnScroll('[data-count-unit]', { y: 14, stagger: 0.14 });
+    focusReveal('[data-focus]');
     drawLines('[data-line-x]', { axis: 'x' });
     parallax('[data-date-photo]', '[data-date-frame]', { from: -7, to: 7 });
+    // Same element, different transform component (scale vs yPercent): no conflict.
+    settle('[data-date-photo]', { from: 1.08 });
   });
 
   return (
-    <section ref={root} id="date" aria-labelledby="date-title" className="paper relative px-6 pt-8 pb-28 lg:pt-20 lg:pb-40">
+    <section ref={root} id="date" aria-labelledby="date-title" className="relative px-6 pt-8 pb-28 lg:pt-20 lg:pb-40">
       <div className="mx-auto grid max-w-6xl items-center gap-16 lg:grid-cols-[minmax(0,25rem)_1fr] lg:gap-28">
         {/* Arched photograph with an offset gold arch, like a printed frame */}
         <div className="relative mx-auto w-[min(74vw,22rem)] lg:mx-0 lg:w-full">
@@ -43,7 +54,7 @@ export function WeddingDate() {
               <span data-reveal className="lede text-[clamp(1.5rem,5.4vw,2.1rem)] text-ink-soft">
                 {weddingDate.weekday}
               </span>
-              <span data-reveal className="display tabular text-[clamp(7.5rem,36vw,13rem)] leading-[0.82] text-ink">
+              <span data-focus className="display tabular text-[clamp(7.5rem,36vw,13rem)] leading-[0.82] text-ink">
                 {weddingDate.day}
               </span>
               <span data-reveal className="mt-4 flex items-center gap-4 text-[clamp(2.1rem,8.4vw,3.4rem)] text-ink">
@@ -66,7 +77,7 @@ export function WeddingDate() {
             {messages.dateMessage}
           </p>
 
-          <div data-reveal className="mt-14 w-full">
+          <div className="mt-14 w-full">
             <Countdown />
           </div>
         </div>

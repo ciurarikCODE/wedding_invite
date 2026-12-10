@@ -39,6 +39,11 @@ export const countdownTarget = new Date(
   `${wedding.date}T${wedding.countdownTime ?? wedding.ceremony.time}:00${wedding.utcOffset}`,
 );
 
+/** Midnight at the end of the wedding day, local time — after this the countdown is hidden. */
+export const weddingDayEnd = new Date(
+  new Date(`${wedding.date}T00:00:00${wedding.utcOffset}`).getTime() + 86_400_000,
+);
+
 /** ISO datetime with offset for <time dateTime>. */
 export const venueDateTime = (venue: Venue) => `${wedding.date}T${venue.time}${wedding.utcOffset}`;
 

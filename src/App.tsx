@@ -16,16 +16,26 @@ export default function App() {
   /** The envelope scene is still on screen (it fades out after the reveal). */
   const [sceneMounted, setSceneMounted] = useState(true);
 
-  // No scrolling behind the envelope; the scrollbar gutter is reserved so nothing shifts.
+  // No scrolling while any part of the envelope scene is on screen (the photograph's
+  // hand-over is fixed-position); the scrollbar gutter is reserved so nothing shifts.
   useEffect(() => {
-    document.documentElement.classList.toggle('is-locked', !revealed);
-  }, [revealed]);
+    document.documentElement.classList.toggle('is-locked', sceneMounted);
+  }, [sceneMounted]);
 
   useEffect(() => {
     if (sceneMounted) return;
     document.getElementById('intro-title')?.focus({ preventScroll: true });
     ScrollTrigger.refresh();
   }, [sceneMounted]);
+
+  // Webfonts change line breaks; re-measure scroll positions once they are in.
+  useEffect(() => {
+    let active = true;
+    document.fonts?.ready.then(() => active && ScrollTrigger.refresh());
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleReveal = useCallback(() => setRevealed(true), []);
   const handleDone = useCallback(() => setSceneMounted(false), []);
@@ -34,7 +44,8 @@ export default function App() {
     <>
       {sceneMounted && <Envelope heroMediaRef={heroMediaRef} onReveal={handleReveal} onDone={handleDone} />}
 
-      <main inert={!revealed}>
+      {/* One continuous sheet of paper behind every light scene — no seams between sections. */}
+      <main className="paper" inert={!revealed}>
         <Introduction mediaRef={heroMediaRef} revealed={revealed} />
         <Story />
         <WeddingDate />

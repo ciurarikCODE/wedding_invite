@@ -1,6 +1,6 @@
 import { type RefObject, useRef } from 'react';
 import { gsap, prefersReducedMotion, useGSAP } from '../../animations/gsap';
-import { converge, drawLines, revealOnScroll, useScrollMotion } from '../../animations/scrollAnimations';
+import { converge, drawLines, revealOnScroll, settle, useScrollMotion } from '../../animations/scrollAnimations';
 import { HERO_SIZES } from '../../components/Envelope/Envelope';
 import { ResponsiveImage } from '../../components/ResponsiveImage/ResponsiveImage';
 import { wedding } from '../../config/wedding.config';
@@ -13,24 +13,33 @@ interface IntroductionProps {
   revealed: boolean;
 }
 
+/**
+ * The couple's photograph first, the names beneath it.
+ * Phones: the photograph fills the top of the screen and dissolves into the paper
+ * where the names begin, so the text never sits on the couple.
+ * Desktop: names on the left, the photograph on the right dissolving towards them.
+ */
 export function Introduction({ mediaRef, revealed }: IntroductionProps) {
   const root = useRef<HTMLElement>(null);
   const { images, messages, labels } = wedding;
 
-  // Hand-over: the photo is already in place; the paper fade and the names arrive.
+  // Hand-over: the photo is already in place; the names arrive one line after another.
   useGSAP(
     () => {
       if (!revealed) return;
       const reduce = prefersReducedMotion();
-      gsap
-        .timeline({ defaults: { ease: 'power3.out' } })
-        .to('[data-intro-fade]', { opacity: 1, duration: reduce ? 0.4 : 1.8, ease: 'power1.inOut' }, 0)
-        .fromTo(
-          '[data-intro-item]',
-          { opacity: 0, y: reduce ? 0 : 26 },
-          { opacity: 1, y: 0, duration: reduce ? 0.5 : 1.4, stagger: reduce ? 0 : 0.14 },
-          reduce ? 0 : 0.3,
-        );
+      gsap.fromTo(
+        '[data-intro-item]',
+        { opacity: 0, y: reduce ? 0 : 22 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: reduce ? 0.5 : 1.5,
+          ease: 'power3.out',
+          stagger: reduce ? 0 : 0.13,
+          delay: reduce ? 0 : 0.25,
+        },
+      );
     },
     { scope: root, dependencies: [revealed] },
   );
@@ -40,8 +49,8 @@ export function Introduction({ mediaRef, revealed }: IntroductionProps) {
     root,
     () => {
       const scrollTrigger = { trigger: root.current, start: 'top top', end: 'bottom top', scrub: 0.5 };
-      gsap.to('[data-intro-photo]', { yPercent: 14, ease: 'none', scrollTrigger });
-      gsap.to('[data-intro-copy]', { yPercent: -12, opacity: 0.2, ease: 'none', scrollTrigger });
+      gsap.to('[data-intro-photo]', { yPercent: 12, ease: 'none', scrollTrigger });
+      gsap.to('[data-intro-copy]', { yPercent: -10, opacity: 0.15, ease: 'none', scrollTrigger });
     },
     [revealed],
   );
@@ -51,39 +60,33 @@ export function Introduction({ mediaRef, revealed }: IntroductionProps) {
       ref={root}
       id="introduction"
       aria-labelledby="intro-title"
-      className="relative isolate min-h-svh overflow-hidden bg-ivory lg:grid lg:grid-cols-[1fr_54vw]"
+      className="relative isolate flex min-h-svh flex-col overflow-hidden lg:grid lg:grid-cols-[1fr_54vw]"
     >
-      {/* Photograph */}
+      {/* Photograph — takes whatever height the names leave free (never less than half the screen). */}
       <div
         ref={mediaRef}
-        className="absolute inset-0 overflow-hidden lg:relative lg:col-start-2 lg:row-start-1 lg:min-h-svh"
+        className="intro-media relative min-h-[52svh] flex-1 overflow-hidden lg:col-start-2 lg:row-start-1 lg:min-h-svh"
         style={{ opacity: revealed ? 1 : 0 }}
       >
         <div data-intro-photo className="absolute inset-0 will-change-transform">
           <ResponsiveImage image={images.hero} sizes={HERO_SIZES} priority className="h-full w-full object-cover" />
         </div>
-        {/* The photograph dissolves into paper: from below on phones, from the left on desktop. */}
-        <div
-          data-intro-fade
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-0 [background:linear-gradient(to_top,var(--color-ivory)_0%,var(--color-ivory)_14%,rgb(246_241_232/0.86)_30%,rgb(246_241_232/0)_56%)] lg:[background:linear-gradient(to_right,var(--color-ivory)_0%,rgb(246_241_232/0)_30%),linear-gradient(to_top,var(--color-ivory)_0%,rgb(246_241_232/0)_18%)]"
-        />
       </div>
 
-      {/* Names */}
+      {/* Names — on phones they rise into the photograph's dissolve. */}
       <div
         data-intro-copy
-        className="relative z-10 flex min-h-svh flex-col items-center justify-between px-6 pt-[max(1.75rem,env(safe-area-inset-top))] pb-[max(2rem,6svh)] text-center lg:col-start-1 lg:row-start-1 lg:items-start lg:justify-center lg:py-24 lg:pr-10 lg:pl-[8vw] lg:text-left"
+        className="relative z-10 -mt-[6svh] flex flex-col items-center px-6 pb-[max(1.5rem,3.5svh)] text-center lg:col-start-1 lg:row-start-1 lg:mt-0 lg:justify-center lg:py-24 lg:pr-10 lg:pl-[8vw] lg:text-left"
       >
-        <p data-intro-item className="eyebrow text-ink lg:text-gold-deep" style={{ opacity: 0 }}>
-          {messages.heroEyebrow}
-        </p>
+        <div className="flex flex-col items-center lg:items-start">
+          <p data-intro-item className="eyebrow text-gold-deep" style={{ opacity: 0 }}>
+            {messages.heroEyebrow}
+          </p>
 
-        <div className="flex flex-col items-center lg:mt-10 lg:items-start">
           <h1
             id="intro-title"
             tabIndex={-1}
-            className="display text-[clamp(3.75rem,17.5vw,9rem)] text-ink outline-none"
+            className="display mt-4 text-[clamp(3.25rem,min(17.5vw,12.5svh),9rem)] text-ink outline-none lg:mt-10 lg:text-[clamp(5rem,min(10vw,16svh),9rem)]"
           >
             <span data-intro-item className="block" style={{ opacity: 0 }}>
               {coupleNames[0]}
@@ -102,7 +105,7 @@ export function Introduction({ mediaRef, revealed }: IntroductionProps) {
 
           <p
             data-intro-item
-            className="eyebrow mt-7 flex items-center gap-4 text-ink-soft lg:mt-10"
+            className="eyebrow mt-6 flex items-center gap-4 text-ink-soft lg:mt-10"
             style={{ opacity: 0 }}
           >
             <span>{weddingDate.weekday}</span>
@@ -115,11 +118,11 @@ export function Introduction({ mediaRef, revealed }: IntroductionProps) {
           <span
             data-intro-item
             aria-hidden="true"
-            className="mt-8 flex flex-col items-center gap-2 text-ink-soft lg:mt-16 lg:items-start"
+            className="mt-[clamp(1.25rem,3.5svh,2rem)] flex flex-col items-center gap-2 text-ink-soft lg:mt-16 lg:items-start"
             style={{ opacity: 0 }}
           >
             <span className="eyebrow text-[0.6rem]">{labels.scroll}</span>
-            <span className="scroll-cue h-10 w-px overflow-hidden bg-ink/10">
+            <span className="scroll-cue h-[clamp(1.75rem,4.5svh,2.5rem)] w-px overflow-hidden bg-ink/10">
               <span className="block h-full w-full bg-gold" />
             </span>
           </span>
@@ -139,11 +142,14 @@ export function Story() {
   useScrollMotion(root, () => {
     revealOnScroll('[data-reveal]');
     drawLines('[data-line]');
-    if (portraits) converge('[data-portrait="0"]', '[data-portrait="1"]', root.current);
+    if (portraits) {
+      converge('[data-portrait="0"]', '[data-portrait="1"]', root.current);
+      settle('[data-portrait-image]', { from: 1.12 });
+    }
   });
 
   return (
-    <section ref={root} aria-label={messages.introduction} className="paper relative px-6 pt-10 pb-24 lg:pt-28 lg:pb-36">
+    <section ref={root} aria-label={messages.introduction} className="relative px-6 pt-14 pb-24 lg:pt-28 lg:pb-36">
       <div className="mx-auto grid max-w-6xl grid-cols-2 items-start gap-x-4 gap-y-14 sm:gap-x-8 lg:grid-cols-[1fr_1.25fr_1fr] lg:items-center lg:gap-x-16">
         <div className="col-span-2 flex flex-col items-center text-center lg:col-span-1 lg:col-start-2 lg:row-start-1">
           <span data-line aria-hidden="true" className="hairline-v h-16 text-gold lg:h-24" />
@@ -168,13 +174,17 @@ export function Story() {
                 }
               >
                 <div className="aspect-[3/4] overflow-hidden bg-champagne">
-                  <ResponsiveImage
-                    image={image}
-                    sizes="(min-width: 1024px) 22vw, 46vw"
-                    className="h-full w-full object-cover"
-                  />
+                  <div data-portrait-image className="h-full w-full will-change-transform">
+                    <ResponsiveImage
+                      image={image}
+                      sizes="(min-width: 1024px) 22vw, 46vw"
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
                 </div>
-                <figcaption className="lede mt-4 text-center text-[1.2rem] text-ink-soft">{name}</figcaption>
+                <figcaption data-reveal className="lede mt-4 text-center text-[1.2rem] text-ink-soft">
+                  {name}
+                </figcaption>
               </figure>
             );
           })}

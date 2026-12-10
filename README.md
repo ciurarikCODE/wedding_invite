@@ -63,9 +63,11 @@ Photos are only resized and re-encoded. Colours and content are never altered. U
 | `photos/couple/bride.jpg`, `groom.jpg` | "Two hearts, one story" portraits (optional) |
 | `photos/couple/embrace.jpg` | Closing page |
 | `photos/church/church.jpg` | Religious ceremony (**placeholder**) |
-| `photos/restaurant/restaurant.jpg` | Reception (**placeholder**) |
+| `photos/restaurant/restaurant.jpg` | Reception |
 
-To use real venue photos, replace the two placeholder files (keeping their names), run `npm run images`, and update the `alt` text in the config.
+To use the real church photo, replace the placeholder file (keeping its name), run `npm run images`, and update the `alt` text in the config.
+
+`npm run images` never deletes files. If a replacement photo is narrower than the old one, delete the old variants it no longer lists in `images.generated.ts` (for example `restaurant-2000.*`), or they will still be copied into the build.
 
 ## Personal links for each guest
 
@@ -118,5 +120,5 @@ src/
 
 ## Credits
 
-Placeholder venue photographs come from Unsplash under the free [Unsplash License](https://unsplash.com/license):
-church interior (`photo-1761393971608-4aff0c24bf54`) and candlelit reception table (`photo-1785724290111-f8b9901e7aee`). Replace them with the real venues before sending.
+The placeholder church photograph comes from Unsplash under the free [Unsplash License](https://unsplash.com/license):
+church interior (`photo-1761393971608-4aff0c24bf54`). Replace it with the real church before sending.

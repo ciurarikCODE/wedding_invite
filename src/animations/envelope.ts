@@ -5,6 +5,7 @@
  *   opening  seal is pressed and cracks → flap turns open → card rises   (~2.5 s)
  *   reveal   the card's photograph lifts off and grows into the
  *            introduction photograph, pixel-aligned (FLIP)              (~1.3 s)
+ *            then dissolves onto the page photograph                    (~0.9 s)
  *
  * The visitor can skip at any time (tap, swipe, scroll or the skip button).
  */
@@ -160,4 +161,12 @@ export function revealTimeline(p: EnvelopeParts, target: DOMRect) {
     .to(p.float, { y: '+=48', scale: 0.94, opacity: 0, duration: 0.9, ease: 'power2.in' }, 0.05)
     .to(p.ground, { opacity: 0, duration: 0.6 }, 0.05)
     .to(p.backdrop, { opacity: 0, duration: 1.1, ease: 'power1.inOut' }, 0.3);
+}
+
+/**
+ * The flying photograph has landed on the page photograph (same image, same crop).
+ * Dissolving it reveals the page version underneath, whose edges fade into the paper.
+ */
+export function handOver(p: EnvelopeParts, onComplete: () => void) {
+  return gsap.to(p.reveal, { opacity: 0, duration: 0.9, ease: 'power1.inOut', onComplete });
 }

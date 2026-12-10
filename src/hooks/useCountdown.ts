@@ -6,6 +6,8 @@ export interface Remaining {
   minutes: number;
   seconds: number;
   done: boolean;
+  /** Timestamp of the last tick (ms). */
+  now: number;
 }
 
 function remainingUntil(target: number, now: number): Remaining {
@@ -17,6 +19,7 @@ function remainingUntil(target: number, now: number): Remaining {
     minutes: Math.floor((s % 3_600) / 60),
     seconds: s % 60,
     done: diff === 0,
+    now,
   };
 }
 

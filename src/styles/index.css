@@ -137,6 +137,51 @@
   font-variant-numeric: lining-nums tabular-nums;
 }
 
+/* ── Ink reveal (driven by GSAP, see inkReveal) ──────────────────────────────
+   The mask only exists while --ink is set: with the variable absent the
+   declaration is invalid at computed-value time and mask-image falls back to
+   `none`, so nothing is masked (or clipped) at rest or without JavaScript. */
+
+[data-ink] {
+  --ink-dir: to bottom;
+  -webkit-mask-image: linear-gradient(var(--ink-dir), #000 calc(var(--ink) * 1% - 30%), transparent calc(var(--ink) * 1%));
+  mask-image: linear-gradient(var(--ink-dir), #000 calc(var(--ink) * 1% - 30%), transparent calc(var(--ink) * 1%));
+}
+
+[data-ink="right"] {
+  --ink-dir: to right;
+}
+
+/* ── Introduction photograph: dissolves into the paper ─────────────────────
+   A mask (not a colour overlay) so the photo fades into the real paper texture
+   of the page, with no seam. Phones: downwards into the names. Desktop: towards
+   the names on the left and softly at the foot of the screen. */
+
+.intro-media {
+  --dissolve: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 52%,
+    rgb(0 0 0 / 0.82) 66%,
+    rgb(0 0 0 / 0.45) 80%,
+    rgb(0 0 0 / 0.14) 91%,
+    transparent 100%
+  );
+  -webkit-mask-image: var(--dissolve);
+  mask-image: var(--dissolve);
+}
+
+@media (min-width: 1024px) {
+  .intro-media {
+    --dissolve-side: linear-gradient(to right, transparent 0%, rgb(0 0 0 / 0.55) 16%, #000 34%);
+    --dissolve-foot: linear-gradient(to top, transparent 0%, #000 16%);
+    -webkit-mask-image: var(--dissolve-side), var(--dissolve-foot);
+    -webkit-mask-composite: source-in;
+    mask-image: var(--dissolve-side), var(--dissolve-foot);
+    mask-composite: intersect;
+  }
+}
+
 /* ── Scroll cue ───────────────────────────────────────────────────────────── */
 
 .scroll-cue > span {

@@ -1,6 +1,14 @@
 /**
- * Scroll-linked motion vocabulary. Every effect is:
- *   • transform/opacity only (GPU-composited, cheap on phones),
+ * Scroll-linked motion vocabulary. Each kind of content has its own voice, so the
+ * page never repeats one effect everywhere:
+ *   body text      revealOnScroll   gentle fade-up, lines one after another
+ *   display type   focusReveal      sharpens into focus in place
+ *   italic lines   inkReveal        written in from left to right
+ *   detail blocks  inkReveal        uncovered top to bottom like fresh print
+ *   photographs    parallax / settle / frameToFullBleed (scrubbed with scrolling)
+ *
+ * Every effect is:
+ *   • transform/opacity (plus a short-lived mask or blur on text) — cheap on phones,
  *   • tied to natural scrolling (no pinning, no hijacking, no snapping),
  *   • skipped entirely when the visitor prefers reduced motion,
  *   • non-blocking: content is always in the DOM and readable.
@@ -93,4 +101,67 @@ export function converge(left: Target, right: Target, trigger: Target, distance 
   const scrollTrigger = { trigger, start: 'top bottom', end: 'center center', scrub: 0.8 };
   gsap.fromTo(left, { xPercent: -distance, yPercent: 6 }, { xPercent: 0, yPercent: -2, ease: 'none', scrollTrigger });
   gsap.fromTo(right, { xPercent: distance, yPercent: 14 }, { xPercent: 0, yPercent: 4, ease: 'none', scrollTrigger });
+}
+
+/**
+ * A photograph inside a fixed frame settles from a slight close-up to its natural
+ * framing as it travels up the screen — a lens easing back, never a zoom.
+ * Each image is driven by its own frame so they settle independently.
+ */
+export function settle(selector: string, { from = 1.1, end = 'center 45%' } = {}) {
+  gsap.utils.toArray<HTMLElement>(selector).forEach((image) => {
+    gsap.fromTo(
+      image,
+      { scale: from },
+      {
+        scale: 1,
+        ease: 'none',
+        scrollTrigger: { trigger: image.parentElement, start: 'top bottom', end, scrub: 0.8 },
+      },
+    );
+  });
+}
+
+/**
+ * Ink: the element is uncovered by a soft-edged mask that sweeps down (a block of
+ * details being "printed") or across (an italic line being written). The mask
+ * lives in CSS (`[data-ink]`) and only exists while `--ink` is set, so the element
+ * is never masked or clipped at rest.
+ */
+export function inkReveal(selector: string, { start = 'clamp(top 85%)', duration = 2.2, y = 0 } = {}) {
+  gsap.utils.toArray<HTMLElement>(selector).forEach((el) => {
+    gsap.fromTo(
+      el,
+      { '--ink': 0, y },
+      {
+        '--ink': 130,
+        y: 0,
+        duration,
+        ease: 'power1.inOut',
+        scrollTrigger: { trigger: el, start, once: true },
+        onComplete: () => gsap.set(el, { clearProps: '--ink' }),
+      },
+    );
+  });
+}
+
+/**
+ * Focus pull for large display type: the words arrive softly out of focus and
+ * sharpen in place — no travel, so big type never jumps.
+ */
+export function focusReveal(selector: string, { start = 'clamp(top 86%)' } = {}) {
+  gsap.utils.toArray<HTMLElement>(selector).forEach((el) => {
+    gsap.fromTo(
+      el,
+      { opacity: 0, filter: 'blur(10px)' },
+      {
+        opacity: 1,
+        filter: 'blur(0px)',
+        duration: 1.8,
+        ease: 'power2.out',
+        clearProps: 'filter',
+        scrollTrigger: { trigger: el, start, once: true },
+      },
+    );
+  });
 }

@@ -76,15 +76,13 @@ export const generatedImages: Record<string, GeneratedImage> = {
     "placeholder": "data:image/webp;base64,UklGRpQAAABXRUJQVlA4IIgAAACwBQCdASoUAB4APu1oqk8ppiOiMBgIATAdiUAYUAaLZk1225jO37B0rUoRtctVtyxZCEqyV5wA/uuTucmeBUD1UCyoM7yUdaKwU+BK7U8b4LVudPeedGcLAZxzwimVBw7PcfSe+nYpZUWcZFMq/zR61iOOpytS49IqPXrZ7HWGn9yEq381eAAA"
   },
   "restaurant/restaurant": {
-    "width": 2000,
-    "height": 3000,
+    "width": 1024,
+    "height": 1535,
     "widths": [
       480,
       828,
-      1200,
-      1600,
-      2000
+      1024
     ],
-    "placeholder": "data:image/webp;base64,UklGRogAAABXRUJQVlA4IHwAAACQBQCdASoUAB4APu1mpk2ppaMiMBgMATAdiUAXYAFwzRShBdz6/kSW3T7pf8TRO02NyO558AD4VI3GYpyG0JNOfvUUOT6VlI27LnI7kHnh3Y9+D0EbWzstTNuAOf6yxV9PLSWmMBHmguuGLzJ96RpcbA5zXgO8E4UrcoAA"
+    "placeholder": "data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAACQBACdASoUAB4APu1qr1CppaQiqAqpMB2JYwCdAA/CEjy/9oKUUxuq9H+Jx7AA9fxnlSaSWgBukOqqebEuVer0ZKdLghzaqmhN1U8eImlsGLaG0phHbElA0cbxTJ6GT9PReYZdooIAAA=="
   }
 };
