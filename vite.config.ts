@@ -73,9 +73,12 @@ function invitationHead(): Plugin {
           injectTo: 'head',
         });
       }
+      const escapeHtml = (text: string) =>
+        text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
       return {
         html: html
-          .replace('%INVITATION_TITLE%', title)
+          .replace('%INVITATION_TITLE%', escapeHtml(title))
+          .replace('%INVITATION_NOSCRIPT%', escapeHtml(wedding.messages.noScript))
           .replace('<html lang="en">', `<html lang="${wedding.locale.split('-')[0]}">`),
         tags,
       };

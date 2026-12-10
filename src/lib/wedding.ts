@@ -19,11 +19,14 @@ const calendarDate = new Date(`${wedding.date}T12:00:00Z`);
 const format = (options: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat(wedding.locale, { timeZone: 'UTC', ...options }).format(calendarDate);
 
+/** Some languages (e.g. Romanian) write days and months in lower case; on their own line they start with a capital. */
+const capitalize = (text: string) => text.charAt(0).toLocaleUpperCase(wedding.locale) + text.slice(1);
+
 export const weddingDate = {
   iso: wedding.date,
-  weekday: format({ weekday: 'long' }),
+  weekday: capitalize(format({ weekday: 'long' })),
   day: format({ day: 'numeric' }),
-  month: format({ month: 'long' }),
+  month: capitalize(format({ month: 'long' })),
   year: format({ year: 'numeric' }),
   /** e.g. "Saturday, 12 June 2027" */
   long: format({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
@@ -31,8 +34,10 @@ export const weddingDate = {
   numeric: wedding.date.split('-').reverse().join(' · '),
 };
 
-/** Exact instant the ceremony starts — the countdown target. */
-export const ceremonyStart = new Date(`${wedding.date}T${wedding.ceremony.time}:00${wedding.utcOffset}`);
+/** The instant the countdown reaches zero: `countdownTime` (or the ceremony time) on the wedding day, local time. */
+export const countdownTarget = new Date(
+  `${wedding.date}T${wedding.countdownTime ?? wedding.ceremony.time}:00${wedding.utcOffset}`,
+);
 
 /** ISO datetime with offset for <time dateTime>. */
 export const venueDateTime = (venue: Venue) => `${wedding.date}T${venue.time}${wedding.utcOffset}`;

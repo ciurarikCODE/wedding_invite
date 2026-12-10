@@ -1,7 +1,7 @@
 import { Fragment, useState } from 'react';
 import { wedding } from '../../config/wedding.config';
 import { useCountdown } from '../../hooks/useCountdown';
-import { ceremonyStart, coupleTitle } from '../../lib/wedding';
+import { countdownTarget, coupleTitle } from '../../lib/wedding';
 
 /**
  * A single digit. When it changes, the old digit lifts away and the new one rises
@@ -40,7 +40,7 @@ function Digits({ value }: { value: number }) {
 }
 
 export function Countdown() {
-  const { days, hours, minutes, seconds, done } = useCountdown(ceremonyStart);
+  const { days, hours, minutes, seconds, done } = useCountdown(countdownTarget);
   const { labels, messages } = wedding;
 
   if (done) {

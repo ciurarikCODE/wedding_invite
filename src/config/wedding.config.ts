@@ -66,6 +66,11 @@ export interface WeddingConfig {
    * guests in any time zone.
    */
   utcOffset: string;
+  /**
+   * Local time on the wedding day ("HH:mm") when the countdown reaches zero.
+   * If omitted, the countdown runs to the start of the ceremony.
+   */
+  countdownTime?: string;
   ceremony: Venue;
   reception: Venue;
   images: {
@@ -91,7 +96,10 @@ export interface WeddingConfig {
     receptionInterlude: string;
     closing: string;
     signOff: string;
+    /** Replaces the countdown once it reaches zero. */
     countdownDone: string;
+    /** Shown only if the browser has JavaScript disabled. */
+    noScript: string;
   };
   labels: {
     openInvitation: string;
@@ -103,7 +111,6 @@ export interface WeddingConfig {
     hours: string;
     minutes: string;
     seconds: string;
-    timeLabel: string;
     openInMaps: string;
     opensInNewTab: string;
   };
@@ -112,7 +119,7 @@ export interface WeddingConfig {
 // ── Configuration ────────────────────────────────────────────────────────────
 
 export const wedding: WeddingConfig = {
-  locale: 'en-GB',
+  locale: 'ro-RO',
 
   couple: {
     bride: { firstName: 'Ioana' }, // TODO: real name
@@ -120,23 +127,24 @@ export const wedding: WeddingConfig = {
     order: 'bride-first',
   },
 
-  date: '2027-07-25', // TODO: real date (a Saturday in this example)
-  utcOffset: '+02:00',
+  date: '2027-07-25',
+  utcOffset: '+03:00', // Romania, summer time (EEST)
+  countdownTime: '07:00',
 
   ceremony: {
-    title: 'Religious Ceremony',
+    title: 'Cununia religioasă',
     name: 'Biserica Tăierea Capului Sfântului Ioan Botezătorul din Vaslui', // TODO: real church
     time: '15:00',
-    address: ['Strada Ștefan cel Mare 58', 'Vaslui, Romania'], // TODO: real address
+    address: ['Strada Ștefan cel Mare 58', 'Vaslui, România'],
     maps: {
       coordinates: { lat: 46.63257083770557, lng: 27.73025655624618 }, // TODO: exact coordinates of the church
     },
     image: {
       src: 'church/church',
-      alt: 'Sunlight streaming through the arched windows of the church onto a golden chandelier',
+      alt: 'Razele soarelui pătrund prin ferestrele arcuite ale bisericii, peste un candelabru auriu',
       position: '50% 38%',
     },
-    details: ['Please arrive fifteen minutes early.'],
+    details: ['Vă rugăm să ajungeți cu 15 minute mai devreme.'],
   },
 
   reception: {
@@ -149,67 +157,67 @@ export const wedding: WeddingConfig = {
     },
     image: {
       src: 'restaurant/restaurant',
-      alt: 'A candlelit reception table with white calla lilies beneath stone arches',
+      alt: 'Masă festivă luminată de lumânări, cu cale albe, sub arcade de piatră',
       position: '50% 55%',
     },
-    details: ['Complimentary parking is available on site.'],
+    details: ['Locația dispune de parcare gratuită.'],
   },
 
   images: {
     hero: {
       src: 'couple/hero',
-      alt: 'The bride and groom walking arm in arm across a sunlit lawn, smiling at each other',
+      alt: 'Mirii se plimbă braț la braț pe o pajiște însorită, zâmbindu-și unul altuia',
       position: '50% 40%',
     },
     together: {
       src: 'couple/together',
-      alt: 'The couple facing each other in front of white draped fabric, holding a bouquet',
+      alt: 'Mirii, față în față, în fața unor draperii albe, cu buchetul de mireasă',
       position: '50% 30%',
     },
     closing: {
       src: 'couple/embrace',
-      alt: 'The groom kissing the bride on her forehead as she closes her eyes',
+      alt: 'Mirele o sărută pe frunte pe mireasă, care închide ochii',
       position: '50% 32%',
     },
     bride: {
       src: 'couple/bride',
-      alt: 'The bride holding a white parasol and her bouquet, smiling',
+      alt: 'Mireasa, zâmbind, cu o umbreluță albă și buchetul în mână',
       position: '50% 32%',
     },
     groom: {
       src: 'couple/groom',
-      alt: 'The groom in a sand-coloured suit, looking into the distance',
+      alt: 'Mirele, într-un costum de culoarea nisipului, privind în depărtare',
       position: '55% 30%',
     },
   },
 
   messages: {
-    envelopeIntro: 'You have received a special invitation',
-    envelopeGreeting: 'Dear {name}, you have received a special invitation',
-    heroEyebrow: 'We are getting married',
-    introduction: 'Two hearts, one story, one beautiful day to celebrate together.',
-    dateEyebrow: 'Save the date',
+    envelopeIntro: 'Ați primit o invitație specială',
+    envelopeGreeting: '{name}, ați primit o invitație specială',
+    heroEyebrow: 'Ne căsătorim',
+    introduction: 'Două inimi, o singură poveste și o zi minunată pe care să o sărbătorim împreună.',
+    dateEyebrow: 'Rezervați data',
     dateMessage:
-      'After every chapter we have written together, this is the one we have been waiting for — and it would not be complete without you.',
-    ceremonyInterlude: 'First, we say yes',
-    receptionInterlude: 'Then, we celebrate',
-    closing: 'We would be truly happy to celebrate this special day together with you.',
-    signOff: 'With love',
-    countdownDone: 'Today is the day',
+      'După toate capitolele pe care le-am scris împreună, acesta este cel pe care l-am așteptat cel mai mult — și nu ar fi complet fără voi.',
+    ceremonyInterlude: 'Mai întâi, ne spunem „Da”',
+    receptionInterlude: 'Apoi, sărbătorim împreună',
+    closing: 'Ne-ar bucura nespus să sărbătorim această zi specială alături de voi.',
+    signOff: 'Cu drag',
+    countdownDone: 'Astăzi este ziua cea mare',
+    noScript: 'Vă rugăm să activați JavaScript pentru a deschide invitația.',
   },
 
   labels: {
-    openInvitation: 'Open invitation',
-    openInvitationHint: 'Tap the seal',
-    skipAnimation: 'Skip animation',
-    scroll: 'Scroll',
+    openInvitation: 'Deschide invitația',
+    openInvitationHint: 'Atinge sigiliul',
+    skipAnimation: 'Sari peste animație',
+    scroll: 'Derulează',
     and: '&',
-    days: 'Days',
-    hours: 'Hours',
-    minutes: 'Minutes',
-    seconds: 'Seconds',
-    timeLabel: 'at',
-    openInMaps: 'Open in Google Maps',
-    opensInNewTab: 'opens Google Maps',
+    days: 'Zile',
+    hours: 'Ore',
+    minutes: 'Minute',
+    seconds: 'Secunde',
+    openInMaps: 'Deschide în Google Maps',
+    opensInNewTab: 'se deschide în Google Maps',
   },
 };
