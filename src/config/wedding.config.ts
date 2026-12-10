@@ -141,7 +141,7 @@ export const wedding: WeddingConfig = {
 
   reception: {
     title: 'Restaurant',
-    name: ' Grand'Or Ballroom', // TODO: real restaurant
+    name: "Grand'Or Ballroom",
     time: '19:00',
     address: ['DN24 Nr. 743', 'Muntenii de Jos, Vaslui'], // TODO: real address
     maps: {
