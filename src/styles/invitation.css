@@ -1,9 +1,10 @@
 /* ─────────────────────────────────────────────────────────────────────────────
    RIBBON-TIED INVITATION
    By default the scene opens with a short film (.inv-film: an envelope on a dark
-   table whose champagne bow comes undone); then the ivory card below appears
-   without its ribbon and opens. If the film cannot load, the card is shown from
-   the start, tied with its own drawn ribbon (data-mode="card").
+   table whose champagne bow comes undone); then that envelope opens, in 3D, and the
+   couple's photograph comes out of it (.env-*, at the end of this file). If the film
+   cannot load, the drawn card below is shown instead, tied with its own drawn ribbon
+   (data-mode="card").
    A folded ivory card (two halves meeting at the centre, like a book seen from
    the front) tied with a champagne satin ribbon, lying on still ivory paper.
    Nothing in the scene moves until the visitor taps. Layers, back → front:
@@ -581,8 +582,8 @@
    whole: 16:9, never stretched, never cut at the envelope. It sits on a stage of
    the same table colours that continues it beyond its frame, and its edges melt
    into that stage, so it reads as one dark tabletop rather than a video box.
-   After the film only the video fades: the card is laid on the same stage and opens
-   there; then the stage itself dissolves into the ivory paper behind it. */
+   After the film its envelope opens on that table (below); then the stage itself
+   dissolves into the ivory paper behind it. */
 
 .inv-scene {
   /* As large as fits between the greeting and the call to action; on portrait screens a
@@ -600,16 +601,8 @@
   height: var(--film-h);
 }
 
-/* The card waits, centred where the envelope lies, for its turn (after the film). */
+/* The drawn card is only the fallback for the film. */
 .inv-scene[data-mode="film"] .inv-object {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  translate: -50% -50%;
-}
-
-/* The film carries the ribbon; the card's drawn ribbon is not used. */
-.inv-scene[data-mode="film"] .ribbon {
   display: none;
 }
 
@@ -705,15 +698,8 @@
   }
 }
 
-/* Screens with a classic scrollbar keep its gutter while the page is held still for the
-   opening (so nothing shifts when it is released). The scene cannot paint there: the
-   gutter shows the page's own background colour (only the colour — not an image). So
-   while the film's dark table is on screen, that colour is the table's, the middle tone
-   of the scene's right edge, and it fades with the table (`--inv-gutter`, 0–1, set by
-   the choreography; unset, it is the page's own background, #efe7d9 — see index.html). */
-html.is-locked:has(.inv-scene[data-mode="film"]) {
-  background-color: color-mix(in srgb, #4b3f31 calc(var(--inv-gutter, 0) * 100%), #efe7d9);
-}
+/* (The scrollbar gutter takes the table's colour while the table is on screen:
+   see fadeTableGutter in animations/invitation.ts.) */
 
 .inv-button:focus-visible .inv-film {
   outline: 1.5px solid var(--color-sand);
@@ -744,4 +730,245 @@ html.is-locked:has(.inv-scene[data-mode="film"]) {
 /* (darkened by GSAP as the table gives way to the paper) */
 .inv-scene[data-mode="film"] .inv-skip {
   color: var(--color-champagne);
+}
+
+/* ── The envelope opens (after the film) ─────────────────────────────────────
+   The film ends on a still frame: the untied envelope, its flap closed. Over that frame
+   lies the same flap in 3D — cut from the frame itself and seen through the film's own
+   camera — so at first it is the frame, pixel for pixel. It opens on its hinge, over
+   the paper it covered (lit as the film lights it); then the couple's photograph
+   slides out of the envelope, rises and settles on the first page's photograph.
+   Everything here is measured in the film's own units: 1280 × 720 across the film's
+   frame, one unit = --u. The camera (a perspective of 2382.81 units aimed at the frame's
+   centre) and the envelope's pose (a 991.49 × 684.70 sheet, tilted 43° away) were
+   fitted to the envelope's four corners in the last frame. The textures cover the
+   envelope from its top edge (the hinge) down, 991 × 500 units:
+     envelope-flap.webp         the closed flap, as filmed (its alpha: the flap's shape,
+                                less the ribbon lying over its point)
+     envelope-flap-inside.webp  its inside: the same paper, plain
+     envelope-under.webp        what it covers: the envelope's paper and light continued
+                                under it, and over its shadow on the envelope (alpha: the
+                                flap plus that shadow, less the ribbon)
+   They are made from the film's last frame by scripts/film-envelope.mjs (see README): a
+   different film needs new ones, and new numbers here. */
+
+.inv-film,
+.env-flight {
+  container-type: inline-size;
+}
+
+.env-cam {
+  --u: calc(100cqw / 1280);
+  position: absolute;
+  inset: 0;
+  display: block;
+  perspective: calc(var(--u) * 2382.81);
+  pointer-events: none;
+}
+
+.env-cam span {
+  display: block;
+}
+
+/* The film's last frame (shown only if the film stops before reaching it). */
+.env-film-end {
+  position: absolute;
+  inset: 0;
+  background: url("/video/champagne-ribbon-opening-end.webp") center / 100% 100% no-repeat;
+  opacity: 0;
+}
+
+/* The envelope as the camera sees it: centred on the frame, then posed. */
+.env-plane {
+  position: absolute;
+  left: calc(var(--u) * 144.255);
+  top: calc(var(--u) * 17.651);
+  width: calc(var(--u) * 991.49);
+  height: calc(var(--u) * 684.699);
+  transform: translate3d(calc(var(--u) * -5.852), calc(var(--u) * 7.78), 0) rotateX(43.005deg) rotateY(0.061deg)
+    rotateZ(-5.248deg);
+  transform-style: preserve-3d;
+}
+
+.env-tex,
+.env-face,
+.env-paper {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(var(--u) * 991);
+  height: calc(var(--u) * 500);
+}
+
+/* What the flap covers. Under the flap itself it is there from the start (unseen, the
+   flap lies on it); around the flap, where it also covers the flap's shadow on the
+   envelope, it comes in as the flap lifts (opacity, by GSAP). */
+.env-under {
+  background: url("/video/envelope-under.webp") 0 0 / 100% 100% no-repeat;
+  -webkit-mask: url("/video/envelope-flap.webp") 0 0 / 100% 100% no-repeat;
+  mask: url("/video/envelope-flap.webp") 0 0 / 100% 100% no-repeat;
+}
+
+.env-under--margin {
+  -webkit-mask: none;
+  mask: none;
+  opacity: 0;
+}
+
+/* The open flap's shadow along the hinge, on the envelope only. */
+.env-hinge-shade {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(var(--u) * 991);
+  height: calc(var(--u) * 90);
+  background: linear-gradient(rgb(70 48 28 / 0.34), rgb(70 48 28 / 0.12) 35%, rgb(70 48 28 / 0));
+  -webkit-mask: url("/video/envelope-under.webp") 0 0 / calc(var(--u) * 991) calc(var(--u) * 500) no-repeat;
+  mask: url("/video/envelope-under.webp") 0 0 / calc(var(--u) * 991) calc(var(--u) * 500) no-repeat;
+  opacity: 0;
+}
+
+/* The flap turns on the hinge (rotateX, by GSAP), a hair above the paper it covers. */
+.env-flap {
+  transform: translateZ(0.5px);
+  transform-origin: 50% 0;
+  transform-style: preserve-3d;
+}
+
+.env-face {
+  backface-visibility: hidden;
+}
+
+.env-face--in {
+  transform: rotateX(180deg);
+}
+
+.env-face--out .env-paper {
+  background: url("/video/envelope-flap.webp") 0 0 / 100% 100% no-repeat;
+}
+
+/* Inside: plain paper, a soft shadow under its edge once it lies open on the table. */
+.env-face--in .env-paper {
+  background: url("/video/envelope-flap-inside.webp") 0 0 / 100% 100% no-repeat;
+  filter: drop-shadow(0 calc(var(--u) * 3) calc(var(--u) * 3) rgb(20 12 6 / 0.45));
+}
+
+/* … and a little shade along the fold, where the paper bends at the hinge. */
+.env-crease {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgb(110 80 50 / 0.28), rgb(110 80 50 / 0) calc(var(--u) * 34));
+  -webkit-mask: url("/video/envelope-flap-inside.webp") 0 0 / 100% 100% no-repeat;
+  mask: url("/video/envelope-flap-inside.webp") 0 0 / 100% 100% no-repeat;
+}
+
+/* The light on each side of the flap as it turns (opacity, by GSAP). */
+.env-shade {
+  position: absolute;
+  inset: 0;
+  background: #6b4f33;
+  opacity: 0;
+  -webkit-mask: url("/video/envelope-flap.webp") 0 0 / 100% 100% no-repeat;
+  mask: url("/video/envelope-flap.webp") 0 0 / 100% 100% no-repeat;
+}
+
+.env-face--in .env-shade {
+  -webkit-mask-image: url("/video/envelope-flap-inside.webp");
+  mask-image: url("/video/envelope-flap-inside.webp");
+}
+
+/* The photograph: the same box and camera as the film, above it (it stays when the table fades). */
+.env-flight {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 1;
+  display: block;
+  width: var(--film-w);
+  height: var(--film-h);
+  translate: -50% 0;
+  pointer-events: none;
+}
+
+/* A print of the couple's photograph with a paper margin and the date, in the envelope.
+   Its size, place and pose are custom properties in film units, tweened by GSAP:
+     --w, --h          size
+     --tx … --rz       the envelope's pose at first (the same numbers as .env-plane)…
+     --ox, --oy, --oz  … and its place on the envelope: its top edge on the hinge
+                       (−342.35 + --h / 2), a hair above the paper
+     --hidden          the part still inside the envelope, in % of its height (clipped)
+     --pad             paper margin (the date sits in the wider lower one)
+     --dim             the table's dim light on it (1) — gone once it reaches the page (0)
+   At the end it is exactly the first page's photo frame: no pose, no margin, same size. */
+.env-print {
+  --w: 440;
+  --h: 560;
+  --tx: -5.852;
+  --ty: 7.78;
+  --tz: 0;
+  --rx: 43.005;
+  --ry: 0.061;
+  --rz: -5.248;
+  --ox: 0;
+  --oy: -62.35;
+  --oz: 2;
+  --hidden: 100;
+  --pad: 18;
+  --dim: 1;
+
+  position: absolute;
+  top: calc((360 - var(--h) / 2) * var(--u));
+  left: calc((640 - var(--w) / 2) * var(--u));
+  box-sizing: border-box;
+  width: calc(var(--w) * var(--u));
+  height: calc(var(--h) * var(--u));
+  padding: calc(var(--pad) * var(--u)) calc(var(--pad) * var(--u)) calc(var(--pad) * 3.2 * var(--u));
+  background: var(--paper);
+  box-shadow:
+    0 0 0 calc(var(--u) * 0.8) rgb(120 95 60 / calc(0.22 * var(--dim))),
+    0 calc(var(--u) * 4) calc(var(--u) * 9) rgb(20 12 6 / calc(0.4 * var(--dim)));
+  transform: translate3d(calc(var(--tx) * var(--u)), calc(var(--ty) * var(--u)), calc(var(--tz) * var(--u)))
+    rotateX(calc(var(--rx) * 1deg)) rotateY(calc(var(--ry) * 1deg)) rotateZ(calc(var(--rz) * 1deg))
+    translate3d(calc(var(--ox) * var(--u)), calc(var(--oy) * var(--u)), calc(var(--oz) * var(--u)));
+  /* the shadow may show around it, except below the envelope's edge */
+  clip-path: inset(
+    calc(var(--u) * -24) calc(var(--u) * -24) calc(var(--hidden) * 1%) calc(var(--u) * -24)
+  );
+}
+
+/* The table's light on it. */
+.env-print::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgb(58 42 26 / 0.22);
+  opacity: var(--dim);
+}
+
+.env-print-photo {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.env-print-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.env-print-date {
+  position: absolute;
+  right: 0;
+  bottom: calc(var(--pad) * 1.05 * var(--u));
+  left: 0;
+  font-family: var(--font-sans);
+  font-size: calc(var(--u) * 15);
+  line-height: 1;
+  letter-spacing: 0.3em;
+  text-align: center;
+  color: var(--color-gold-deep);
+  /* it goes with the margin */
+  opacity: calc(var(--pad) / 18);
 }

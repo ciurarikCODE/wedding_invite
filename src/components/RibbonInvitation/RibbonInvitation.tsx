@@ -83,11 +83,42 @@ function Half({ side }: { side: 'left' | 'right' }) {
 }
 
 /**
+ * The envelope of the film, continued in 3D after its last frame (see invitation.css,
+ * "The envelope opens"): its flap — the filmed one, outside and inside — over the paper it
+ * covers, and the film's last frame itself, in case the film stops before reaching it.
+ */
+function FilmEnvelope() {
+  return (
+    <>
+      <span className="inv-film-video env-film-end" data-inv="filmEnd" />
+      <span className="env-cam" data-inv="envelope">
+        <span className="env-plane">
+          <span className="env-tex env-under" />
+          <span className="env-tex env-under env-under--margin" data-inv="under" />
+          <span className="env-hinge-shade" data-inv="hingeShade" />
+          <span className="env-tex env-flap" data-inv="flap">
+            <span className="env-face env-face--out">
+              <span className="env-paper" />
+              <span className="env-shade" data-inv="flapShade" />
+            </span>
+            <span className="env-face env-face--in">
+              <span className="env-paper" />
+              <span className="env-crease" />
+              <span className="env-shade" data-inv="flapInsideShade" />
+            </span>
+          </span>
+        </span>
+      </span>
+    </>
+  );
+}
+
+/**
  * Opening scene. By default it is a short film: an ivory envelope tied with champagne
- * satin, on a dark table. The first tap plays it once — the bow comes undone — then, on
- * the same table, the envelope gives way to the invitation card, which opens like a book;
- * the table gives way to the ivory paper, and the couple's photograph inside gives way to
- * the first page's photograph.
+ * satin, on a dark table. The first tap plays it once — the bow comes undone — then the
+ * same envelope opens: its flap lifts, the couple's photograph slides out, rises from the
+ * table and settles on the first page's photograph, while the table gives way to the
+ * ivory paper of the page.
  * If the film cannot be loaded, the drawn invitation (with its own ribbon) takes its place.
  */
 export function RibbonInvitation({ heroMediaRef, onReveal, onDone }: RibbonInvitationProps) {
@@ -134,10 +165,12 @@ export function RibbonInvitation({ heroMediaRef, onReveal, onDone }: RibbonInvit
     setMode('card');
   }
 
-  // Once the film is gone from the page, the card (hidden while the film was there) appears.
+  // Once the film is gone from the page, the card (hidden while the film was there) appears,
+  // on the paper — the table's colour leaves the scrollbar gutter.
   useEffect(() => {
     if (mode !== 'card') return;
     context.add(() => {
+      fadeTableGutter({ duration: 0 });
       const p = getInvitationParts(sceneRef.current!);
       if (prefersReducedMotion()) gsap.set([p.card, p.ground], { opacity: 1 });
       else appearing.current = cardFallbackEntrance(p);
@@ -192,18 +225,25 @@ export function RibbonInvitation({ heroMediaRef, onReveal, onDone }: RibbonInvit
 
     if (modeRef.current === 'film' && video) {
       // The film plays once, started right here — inside the tap — so no browser blocks it.
-      // When the ribbon has settled (or if the film cannot go on) the invitation takes over.
+      // When it ends (or if it cannot go on) the envelope opens.
       context.add(() => {
         master.current = settle(getInvitationParts(sceneRef.current!));
       });
-      stopFilm.current = playFilmOnce(video, () => {
-        stopFilm.current = null;
-        if (stateRef.current !== 'opening') return;
-        context.add(() => {
-          const p = getInvitationParts(sceneRef.current!);
-          master.current = afterFilmTimeline(p, p.film ?? video, callbacks);
-        });
-      });
+      stopFilm.current = playFilmOnce(
+        video,
+        (outcome) => {
+          stopFilm.current = null;
+          if (stateRef.current !== 'opening') return;
+          context.add(() => {
+            const p = getInvitationParts(sceneRef.current!);
+            if (p.film && p.envelope) {
+              master.current = afterFilmTimeline(p, p.film, p.envelope, outcome === 'ended', callbacks);
+            } else leave();
+          });
+        },
+        // The envelope continues from the film's very last frame.
+        { tail: 0 },
+      );
       return;
     }
 
@@ -322,6 +362,21 @@ export function RibbonInvitation({ heroMediaRef, onReveal, onDone }: RibbonInvit
                     if (stateRef.current === 'idle') switchToDrawnInvitation();
                   }}
                 />
+                <FilmEnvelope />
+              </span>
+            )}
+            {mode === 'film' && (
+              // The photograph inside the envelope: drawn over the film's frame (the same
+              // box and camera), but not part of it, so it stays when the table fades.
+              <span className="env-flight" data-inv="flight">
+                <span className="env-cam">
+                  <span className="env-print" data-inv="print">
+                    <span className="env-print-photo">
+                      <ResponsiveImage image={images.hero} sizes={HERO_SIZES} priority alt="" />
+                    </span>
+                    <span className="env-print-date">{weddingDate.numeric}</span>
+                  </span>
+                </span>
               </span>
             )}
             <span className="inv-object">
