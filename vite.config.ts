@@ -6,7 +6,8 @@ import { wedding } from './src/config/wedding.config.ts';
 
 /**
  * Fills <head> from wedding.config.ts: page title, link-preview tags (WhatsApp,
- * Messenger, iMessage…), a monogram favicon and a preload for the main photograph.
+ * Messenger, iMessage…), a monogram favicon and preloads for the opening film's poster
+ * and the main photograph.
  *
  * Link previews need absolute URLs: the GitHub Actions workflow passes SITE_URL
  * (e.g. https://name.github.io/wedding/). Locally it falls back to relative paths.
@@ -83,6 +84,18 @@ function invitationHead(): Plugin {
             injectTo: 'head',
           });
         }
+        // The opening film's first frame is the first thing on screen.
+        tags.push({
+          tag: 'link',
+          attrs: {
+            rel: 'preload',
+            as: 'image',
+            type: 'image/webp',
+            href: './video/champagne-ribbon-opening-poster.webp',
+            fetchpriority: 'high',
+          },
+          injectTo: 'head',
+        });
         if (heroSrcset) {
           tags.push({
             tag: 'link',

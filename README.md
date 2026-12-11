@@ -2,7 +2,9 @@
 
 An interactive, cinematic digital wedding invitation: a static React site deployed to GitHub Pages.
 
-Guests open a link (usually from WhatsApp) and find a folded ivory invitation tied with a champagne satin ribbon, lying still on ivory paper. The first tap unties the bow (the knot relaxes, one loop and then the other is drawn back into it, the ends ease apart and the ribbon slides down and falls away in one piece), the card opens like a book and uncovers the couple's photograph, which then dissolves into the first page: photo, names, date and a live countdown, with a quiet scroll indicator. From there the page scrolls as one continuous story: a short editorial page (words only), the church, the reception, and a closing page with the couple's monogram seal.
+Guests open a link (usually from WhatsApp) and find an ivory envelope tied with a champagne satin ribbon, lying on a dark table. The first tap plays a short film once: the bow comes undone and the ribbon settles on the envelope. On the same table the envelope then gives way to the invitation card, which opens like a book and uncovers the couple's photograph. The table gives way to the ivory paper of the page, and the photograph dissolves into the first page: photo, names, date and a live countdown, with a quiet scroll indicator. From there the page scrolls as one continuous story: a short editorial page (words only), the church, the reception, and a closing page with the couple's monogram seal.
+
+If the film cannot load, the drawn invitation is used instead: the same card, tied with its own ribbon, which unties (the knot relaxes, one loop and then the other is drawn back into it, the ends ease apart and the ribbon falls away in one piece) before the card opens.
 
 Photographs of the couple appear only at the beginning (the invitation and the first page) and in the closing.
 
@@ -71,6 +73,17 @@ To use the real church photo, replace the placeholder file (keeping its name), r
 
 `npm run images` never deletes files. If a replacement photo is narrower than the old one, delete the old variants it no longer lists in `images.generated.ts` (for example `restaurant-2000.*`), or they will still be copied into the build.
 
+## Opening film
+
+| File | Used for |
+| --- | --- |
+| `public/video/champagne-ribbon-opening.mp4` | The film played by the first tap (16:9, 1024×576, 5 s, ~1.4 MB) |
+| `public/video/champagne-ribbon-opening-poster.webp` | Its first frame, shown until the film is ready |
+
+The film is copied into the build as it is (no re-encoding). The original in `photos/` is not used by the site.
+
+To replace it, keep both file names and use a 16:9 H.264 MP4 whose first frame is still, with the bow intact. Save it with "fast start" so it can play while it downloads (`ffmpeg -i in.mp4 -c copy -movflags +faststart champagne-ribbon-opening.mp4`). Then regenerate the poster from its first frame (`ffmpeg -i champagne-ribbon-opening.mp4 -frames:v 1 -quality 84 champagne-ribbon-opening-poster.webp`). The colours of the table around the film are set in `src/styles/invitation.css` (`--table-top`, `--table-bottom` and `.inv-film::after`). They are sampled from this film's edges and must be re-sampled for a different one.
+
 ## Personal links for each guest
 
 Add `?to=` to the link to greet guests by name above the invitation:
@@ -96,14 +109,15 @@ The site uses a relative base path, so it works at `https://<user>.github.io/<re
 ```
 photos/                     source photographs (processed by `npm run images`)
 public/images/              optimised photos, paper texture
+public/video/               the opening film and its poster
 scripts/optimize-images.mjs image pipeline (sharp)
 src/
   config/wedding.config.ts  ← every wedding detail
   animations/
-    invitation.ts           ribbon opening choreography (one GSAP master timeline)
+    invitation.ts           opening choreography (GSAP): after the film, or fully drawn
     scrollAnimations.ts     scroll-linked motion vocabulary
   components/
-    RibbonInvitation/       the opening: ribbon-tied card (3D halves) + SVG ribbon parts
+    RibbonInvitation/       the opening: film (film.ts) + card (3D halves) + SVG ribbon (fallback)
     OliveSprig/             SVG olive sprig (line drawing / filled)
     ScrollHint/             animated scroll indicator on the first page
     WaxSeal/                SVG wax seal with the couple's initials
@@ -119,7 +133,7 @@ src/
 
 - **Palette**, sampled from the photographs: ivory paper, champagne, the sand of the suit, antique gold for hairlines, champagne satin for the ribbon, and sage (the foliage) for the olive sprig and the wax seal.
 - **Type**: Cormorant Garamond (light and italic) for display, and Jost in spaced capitals for details. Both are self-hosted and cover Romanian diacritics.
-- **Motion**: transform and opacity only, tied to natural scrolling. There is no scroll hijacking, pinning or snapping. The opening can be skipped at any moment (tap, swipe, scroll, Esc or the Skip button). With *reduce motion* enabled, the invitation simply crossfades to the page and scroll effects are off.
+- **Motion**: transform and opacity only, tied to natural scrolling. There is no scroll hijacking, pinning or snapping. The opening can be skipped at any moment (tap, swipe, scroll, Esc or the Skip button). With *reduce motion* enabled, the film is not played or downloaded (its first frame is shown), the invitation simply crossfades to the page, and scroll effects are off.
 - **Accessibility**: semantic sections and headings, real `<button>` and `<a>` elements, `<time>` and `<address>` markup, focus management after the opening, and AA-contrast text colours.
 
 ## Credits

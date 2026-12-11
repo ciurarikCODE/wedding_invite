@@ -9,6 +9,18 @@ export const HERO_SIZES = '(min-width: 1024px) 54vw, 100vw';
 /** Resolves a path inside /public against the deployment base (works under any GitHub Pages sub-path). */
 export const asset = (path: string) => `${import.meta.env.BASE_URL}${path.replace(/^\//, '')}`;
 
+/**
+ * The opening film: an envelope tied with champagne satin, whose bow comes undone (5 s,
+ * H.264, index at the front so it starts while still downloading). The poster is its exact
+ * first frame, so nothing changes when playback starts. vite.config.ts preloads the poster.
+ */
+export const OPENING_FILM = {
+  src: asset('video/champagne-ribbon-opening.mp4'),
+  poster: asset('video/champagne-ribbon-opening-poster.webp'),
+  width: 1024,
+  height: 576,
+} as const;
+
 export interface ResolvedImage {
   meta?: GeneratedImage;
   /** Fallback src (largest WebP, or the raw path if the image was never processed). */

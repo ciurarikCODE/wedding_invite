@@ -1,5 +1,9 @@
 /* ─────────────────────────────────────────────────────────────────────────────
    RIBBON-TIED INVITATION
+   By default the scene opens with a short film (.inv-film: an envelope on a dark
+   table whose champagne bow comes undone); then the ivory card below appears
+   without its ribbon and opens. If the film cannot load, the card is shown from
+   the start, tied with its own drawn ribbon (data-mode="card").
    A folded ivory card (two halves meeting at the centre, like a book seen from
    the front) tied with a champagne satin ribbon, lying on still ivory paper.
    Nothing in the scene moves until the visitor taps. Layers, back → front:
@@ -64,6 +68,8 @@
 }
 
 .inv-greeting {
+  position: relative;
+  z-index: 1;
   max-width: 19ch;
   font-family: var(--font-serif);
   font-size: clamp(1.4rem, 5.2vw, 2rem);
@@ -98,6 +104,7 @@
 }
 
 .inv-holder,
+.inv-object,
 .inv-card {
   position: relative;
   display: block;
@@ -525,6 +532,8 @@
 /* ── Call to action ──────────────────────────────────────────────────────── */
 
 .inv-cta {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -567,3 +576,172 @@
   pointer-events: auto;
 }
 
+/* ── Opening film (default mode) ────────────────────────────────────────────
+   The film is a complete scene — an ivory envelope on a dark table — and is shown
+   whole: 16:9, never stretched, never cut at the envelope. It sits on a stage of
+   the same table colours that continues it beyond its frame, and its edges melt
+   into that stage, so it reads as one dark tabletop rather than a video box.
+   After the film only the video fades: the card is laid on the same stage and opens
+   there; then the stage itself dissolves into the ivory paper behind it. */
+
+.inv-scene {
+  /* As large as fits between the greeting and the call to action; on portrait screens a
+     little wider than the screen (only table is cropped — the envelope spans 9–94% of the
+     frame). Capped near the film's own resolution (1024 px), so it is never soft. */
+  --film-w: min(106vw, max(calc((100svh - 20rem) * 16 / 9), calc(44svh * 16 / 9)), 1200px);
+  --film-h: calc(var(--film-w) * 9 / 16);
+  /* The film's table, sampled along its edges (lighter at the top, darker at the front). */
+  --table-top: #68543f;
+  --table-bottom: #322a21;
+}
+
+.inv-scene[data-mode="film"] .inv-holder {
+  width: min(var(--film-w), 100vw);
+  height: var(--film-h);
+}
+
+/* The card waits, centred where the envelope lies, for its turn (after the film). */
+.inv-scene[data-mode="film"] .inv-object {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+}
+
+/* The film carries the ribbon; the card's drawn ribbon is not used. */
+.inv-scene[data-mode="film"] .ribbon {
+  display: none;
+}
+
+.inv-film {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 0;
+  display: block;
+  width: var(--film-w);
+  height: var(--film-h);
+  translate: -50% 0;
+  will-change: opacity;
+}
+
+/* The stage: the table's colours, aligned exactly with the film's top and bottom edges
+   (it reaches one screen beyond the film on every side; the scene clips it). */
+.inv-film::before {
+  content: "";
+  position: absolute;
+  inset: -100vh -100vw;
+  z-index: -1;
+  background: linear-gradient(
+    to bottom,
+    #57462f 0,
+    var(--table-top) 100vh,
+    var(--table-bottom) calc(100% - 100vh),
+    #29221b 100%
+  );
+  pointer-events: none;
+}
+
+/* The film's light falls from the upper left: along its top edge the table goes from a
+   warm patch (a quarter of the way in) to a darker right side. The stage carries that
+   same light, sampled from the film's top rows, around the film's top edge only — it
+   fades out above the film and down the table — so the edge has nothing to show against.
+   (Film coordinates inside the stage: left edge 100vw, width 100% − 200vw; top edge 100vh,
+   height 100% − 200vh.) */
+.inv-film::after {
+  content: "";
+  position: absolute;
+  inset: -100vh -100vw;
+  z-index: -1;
+  background: linear-gradient(
+    to right,
+    #604d39 100vw,
+    #6e5741 calc(100vw + (100% - 200vw) * 0.1),
+    #786046 calc(100vw + (100% - 200vw) * 0.27),
+    #745d46 calc(100vw + (100% - 200vw) * 0.4),
+    #6c5743 calc(100vw + (100% - 200vw) * 0.5),
+    #635341 calc(100vw + (100% - 200vw) * 0.6),
+    #5e4f3e calc(100vw + (100% - 200vw) * 0.75),
+    #5a4e3f calc(100vw + (100% - 200vw) * 0.9),
+    #534a3d calc(100% - 100vw)
+  );
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent calc(100vh - (100% - 200vh) * 0.7),
+    #000 100vh,
+    #000 calc(100vh + (100% - 200vh) * 0.1),
+    transparent calc(100vh + (100% - 200vh) * 0.5)
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent calc(100vh - (100% - 200vh) * 0.7),
+    #000 100vh,
+    #000 calc(100vh + (100% - 200vh) * 0.1),
+    transparent calc(100vh + (100% - 200vh) * 0.5)
+  );
+  pointer-events: none;
+}
+
+.inv-film-video {
+  --film-fade-x: 0%;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Soft top and bottom edges (and side edges where the stage shows beside the film). */
+  -webkit-mask-image:
+    linear-gradient(to bottom, transparent, #000 8%, #000 95%, transparent),
+    linear-gradient(to right, transparent, #000 var(--film-fade-x), #000 calc(100% - var(--film-fade-x)), transparent);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to bottom, transparent, #000 8%, #000 95%, transparent),
+    linear-gradient(to right, transparent, #000 var(--film-fade-x), #000 calc(100% - var(--film-fade-x)), transparent);
+  mask-composite: intersect;
+}
+
+@media (min-aspect-ratio: 1/1) {
+  .inv-film-video {
+    --film-fade-x: 7%;
+  }
+}
+
+/* Screens with a classic scrollbar keep its gutter while the page is held still for the
+   opening (so nothing shifts when it is released). The scene cannot paint there: the
+   gutter shows the page's own background colour (only the colour — not an image). So
+   while the film's dark table is on screen, that colour is the table's, the middle tone
+   of the scene's right edge, and it fades with the table (`--inv-gutter`, 0–1, set by
+   the choreography; unset, it is the page's own background, #efe7d9 — see index.html). */
+html.is-locked:has(.inv-scene[data-mode="film"]) {
+  background-color: color-mix(in srgb, #4b3f31 calc(var(--inv-gutter, 0) * 100%), #efe7d9);
+}
+
+.inv-button:focus-visible .inv-film {
+  outline: 1.5px solid var(--color-sand);
+  outline-offset: 6px;
+}
+
+/* Words on the dark table: the same palette, in its light tones. */
+.inv-scene[data-mode="film"] .inv-greeting {
+  color: var(--color-ivory);
+}
+
+.inv-scene[data-mode="film"] .inv-greeting-eyebrow {
+  color: var(--color-sand);
+}
+
+.inv-scene[data-mode="film"] .inv-cta {
+  color: var(--color-ivory);
+}
+
+.inv-scene[data-mode="film"] .inv-cta-line {
+  background: var(--color-sand);
+}
+
+.inv-scene[data-mode="film"] .inv-hint {
+  color: var(--color-champagne);
+}
+
+/* (darkened by GSAP as the table gives way to the paper) */
+.inv-scene[data-mode="film"] .inv-skip {
+  color: var(--color-champagne);
+}
