@@ -1,13 +1,6 @@
 import { type RefObject, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { gsap, prefersReducedMotion, useGSAP } from '../../animations/gsap';
-import {
-  entrance,
-  getInvitationParts,
-  idle,
-  openingTimeline,
-  pointerTilt,
-  setupInvitation,
-} from '../../animations/invitation';
+import { entrance, getInvitationParts, openingTimeline, setupInvitation } from '../../animations/invitation';
 import { wedding } from '../../config/wedding.config';
 import { HERO_SIZES } from '../../lib/images';
 import { coupleInitials, coupleTitle, guestGreeting, weddingDate } from '../../lib/wedding';
@@ -15,8 +8,11 @@ import { OliveSprig } from '../OliveSprig/OliveSprig';
 import { ResponsiveImage } from '../ResponsiveImage/ResponsiveImage';
 import { RibbonKnot, RibbonLoop, RibbonTail } from './RibbonParts';
 
-/** Ignore "skip" gestures for a moment after opening, so a double-tap doesn't skip the show. */
-const SKIP_GUARD_MS = 700;
+/**
+ * Ignore "skip" gestures for a moment after opening, so a double-tap — or a second tap
+ * while the knot is only starting to loosen — doesn't skip the show.
+ */
+const SKIP_GUARD_MS = 1200;
 
 /**
  * idle       tied with the ribbon, waiting for the first tap
@@ -26,9 +22,9 @@ const SKIP_GUARD_MS = 700;
 type OpeningState = 'idle' | 'opening' | 'completed';
 
 interface RibbonInvitationProps {
-  /** Where the photograph lands — the first page's photo frame. */
+  /** The first page's photo frame — it dissolves in as the invitation gives way. */
   heroMediaRef: RefObject<HTMLElement | null>;
-  /** The page photo should become visible (the flying photo is exactly on top of it). */
+  /** The first page can appear (names, countdown) and becomes interactive. */
   onReveal: () => void;
   /** The scene can be removed. */
   onDone: () => void;
@@ -69,16 +65,16 @@ function Half({ side }: { side: 'left' | 'right' }) {
 }
 
 /**
- * Opening scene: an ivory invitation tied with a champagne satin ribbon. The first tap
- * unties the bow, the card opens like a book, and the couple's photograph inside grows
- * into the first page.
+ * Opening scene: an ivory invitation tied with a champagne satin ribbon, lying still on
+ * ivory paper. The first tap unties the bow, the card opens like a book, and the couple's
+ * photograph inside gives way to the first page's photograph in a slow dissolve.
  */
 export function RibbonInvitation({ heroMediaRef, onReveal, onDone }: RibbonInvitationProps) {
   const sceneRef = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<OpeningState>('idle');
   const stateRef = useRef<OpeningState>('idle');
   const openedAt = useRef(0);
-  const idling = useRef<gsap.core.Animation[]>([]);
+  const appearing = useRef<gsap.core.Animation | null>(null);
   const master = useRef<gsap.core.Timeline | null>(null);
   const greeting = useMemo(() => guestGreeting(), []);
   const { images, labels } = wedding;
@@ -95,9 +91,7 @@ export function RibbonInvitation({ heroMediaRef, onReveal, onDone }: RibbonInvit
     () => {
       const p = getInvitationParts(sceneRef.current!);
       setupInvitation(p);
-      if (prefersReducedMotion()) return;
-      idling.current = [entrance(p), ...idle(p)];
-      return pointerTilt(p);
+      if (!prefersReducedMotion()) appearing.current = entrance(p);
     },
     { scope: sceneRef },
   );
@@ -107,19 +101,18 @@ export function RibbonInvitation({ heroMediaRef, onReveal, onDone }: RibbonInvit
     onReveal();
   }
 
-  /** Crossfade straight to the page — for skipping, reduced motion, or a missing landing place. */
+  /** Crossfade straight to the page — for skipping and reduced motion. */
   function leave() {
     if (stateRef.current === 'completed') return;
     master.current?.kill();
-    idling.current.forEach((a) => a.kill());
+    appearing.current?.kill();
     reveal();
+    const duration = prefersReducedMotion() ? 0.6 : 0.5;
     context.add(() => {
-      gsap.to(sceneRef.current, {
-        opacity: 0,
-        duration: prefersReducedMotion() ? 0.6 : 0.5,
-        ease: 'power1.out',
-        onComplete: onDone,
-      });
+      // The page photograph may have been caught half-way through its dissolve.
+      const photo = heroMediaRef.current;
+      if (photo) gsap.to(photo, { opacity: 1, scale: 1, duration, ease: 'power1.out', clearProps: 'transform' });
+      gsap.to(sceneRef.current, { opacity: 0, duration, ease: 'power1.out', onComplete: onDone });
     });
   }
 
@@ -132,14 +125,13 @@ export function RibbonInvitation({ heroMediaRef, onReveal, onDone }: RibbonInvit
       leave();
       return;
     }
-    // Finish the entrance instantly and stop idling before the opening takes over.
-    idling.current.forEach((a) => a.progress(1).kill());
-    idling.current = [];
+    // Finish the entrance instantly before the opening takes over.
+    appearing.current?.progress(1).kill();
+    appearing.current = null;
     context.add(() => {
       master.current = openingTimeline(getInvitationParts(sceneRef.current!), {
         target: () => heroMediaRef.current,
-        onLand: reveal,
-        onNoTarget: leave,
+        onReveal: reveal,
         onComplete: onDone,
       });
     });
@@ -237,45 +229,46 @@ export function RibbonInvitation({ heroMediaRef, onReveal, onDone }: RibbonInvit
         >
           <span className="inv-holder" aria-hidden="true">
             <span className="inv-ground" data-inv="ground" />
-            <span className="inv-float" data-inv="float">
-              <span className="inv-tilt" data-inv="tilt">
-                <span className="inv-camera" data-inv="camera">
-                  <span className="invitation" data-inv="invitation">
-                    {/* Inside page: the couple's photograph, printed with a paper margin */}
-                    <span className="inv-inside">
-                      <span className="inv-photo" data-inv="photo">
-                        <ResponsiveImage image={images.hero} sizes={HERO_SIZES} priority alt="" />
-                      </span>
-                      <span className="inv-inside-caption">{weddingDate.numeric}</span>
-                      <span className="inv-inside-shade" data-inv="insideShade" />
-                    </span>
+            <span className="inv-card" data-inv="card">
+              <span className="invitation">
+                {/* Inside page: the couple's photograph, printed with a paper margin */}
+                <span className="inv-inside">
+                  <span className="inv-inside-paper" data-inv="insidePaper" />
+                  <span className="inv-photo" data-inv="photo">
+                    <ResponsiveImage image={images.hero} sizes={HERO_SIZES} priority alt="" />
+                  </span>
+                  <span className="inv-inside-caption" data-inv="caption">
+                    {weddingDate.numeric}
+                  </span>
+                  <span className="inv-inside-shade" data-inv="insideShade" />
+                </span>
 
-                    <Half side="left" />
-                    <Half side="right" />
+                <Half side="left" />
+                <Half side="right" />
 
-                    {/* The ribbon: independent pieces, back to front */}
-                    <span className="ribbon">
-                      <span className="ribbon-band ribbon-band--left" data-inv="bandLeft" />
-                      <span className="ribbon-band ribbon-band--right" data-inv="bandRight" />
-                      <span className="ribbon-sprig" data-inv="sprig">
-                        <OliveSprig variant="filled" />
-                      </span>
-                      <span className="ribbon-tail ribbon-tail--left" data-inv="tailLeft">
-                        <RibbonTail side="left" />
-                      </span>
-                      <span className="ribbon-tail ribbon-tail--right" data-inv="tailRight">
-                        <RibbonTail side="right" />
-                      </span>
-                      <span className="ribbon-loop ribbon-loop--left" data-inv="loopLeft">
-                        <RibbonLoop side="left" />
-                      </span>
-                      <span className="ribbon-loop ribbon-loop--right" data-inv="loopRight">
-                        <RibbonLoop side="right" />
-                      </span>
-                      <span className="ribbon-knot" data-inv="knot">
-                        <RibbonKnot />
-                      </span>
-                    </span>
+                {/* The ribbon: one group that falls as a whole; its parts only move to untie the bow */}
+                <span className="ribbon" data-inv="ribbon">
+                  <span className="ribbon-bands">
+                    <span className="ribbon-band ribbon-band--left" data-inv="bandLeft" />
+                    <span className="ribbon-band ribbon-band--right" data-inv="bandRight" />
+                  </span>
+                  <span className="ribbon-sprig" data-inv="sprig">
+                    <OliveSprig variant="filled" />
+                  </span>
+                  <span className="ribbon-tail ribbon-tail--left" data-inv="tailLeft">
+                    <RibbonTail side="left" />
+                  </span>
+                  <span className="ribbon-tail ribbon-tail--right" data-inv="tailRight">
+                    <RibbonTail side="right" />
+                  </span>
+                  <span className="ribbon-loop ribbon-loop--left" data-inv="loopLeft">
+                    <RibbonLoop side="left" />
+                  </span>
+                  <span className="ribbon-loop ribbon-loop--right" data-inv="loopRight">
+                    <RibbonLoop side="right" />
+                  </span>
+                  <span className="ribbon-knot" data-inv="knot">
+                    <RibbonKnot />
                   </span>
                 </span>
               </span>
@@ -288,11 +281,6 @@ export function RibbonInvitation({ heroMediaRef, onReveal, onDone }: RibbonInvit
             <span className="inv-hint">{labels.openInvitationHint}</span>
           </span>
         </button>
-      </div>
-
-      {/* The photograph that flies from the invitation to the first page */}
-      <div className="inv-flyer" data-inv="flyer" aria-hidden="true">
-        <ResponsiveImage image={images.hero} sizes={HERO_SIZES} priority alt="" />
       </div>
 
       <button type="button" className="inv-skip eyebrow" onClick={leave} tabIndex={state === 'opening' ? 0 : -1}>

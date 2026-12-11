@@ -9,7 +9,7 @@ import { HERO_SIZES } from '../../lib/images';
 import { coupleNames, weddingDate } from '../../lib/wedding';
 
 interface IntroductionProps {
-  /** The photo frame — the invitation's flying photograph lands exactly here. */
+  /** The photo frame — it dissolves in as the invitation gives way (see animations/invitation.ts). */
   mediaRef: RefObject<HTMLDivElement | null>;
   /** True once the invitation has handed over to the page. */
   revealed: boolean;
@@ -28,20 +28,21 @@ export function Introduction({ mediaRef, revealed, nextId }: IntroductionProps) 
   const root = useRef<HTMLElement>(null);
   const { images, messages, labels } = wedding;
 
-  // Hand-over: the photo is already in place; the names arrive one line after another.
+  // Hand-over: the photograph is (almost) in place; the names, the date and the countdown
+  // arrive softly, one line after another, without competing with it.
   useGSAP(
     () => {
       if (!revealed) return;
       const reduce = prefersReducedMotion();
       gsap.fromTo(
         '[data-intro-item]',
-        { opacity: 0, y: reduce ? 0 : 22 },
+        { opacity: 0, y: reduce ? 0 : 14 },
         {
           opacity: 1,
           y: 0,
           duration: reduce ? 0.5 : 1.5,
-          ease: 'power3.out',
-          stagger: reduce ? 0 : 0.13,
+          ease: 'power2.out',
+          stagger: reduce ? 0 : 0.14,
           delay: reduce ? 0 : 0.25,
         },
       );
@@ -73,11 +74,13 @@ export function Introduction({ mediaRef, revealed, nextId }: IntroductionProps) 
       aria-labelledby="intro-title"
       className="relative isolate flex min-h-svh flex-col overflow-hidden lg:grid lg:grid-cols-[minmax(0,1fr)_54vw]"
     >
-      {/* Photograph — takes whatever height the text leaves free. */}
+      {/* Photograph — takes whatever height the text leaves free. Hidden by a class (not an
+          inline style) so React never overrides the opacity GSAP gives it during the dissolve. */}
       <div
         ref={mediaRef}
-        className="intro-media relative min-h-[40svh] flex-1 overflow-hidden lg:col-start-2 lg:row-start-1 lg:min-h-svh"
-        style={{ opacity: revealed ? 1 : 0 }}
+        className={`intro-media relative min-h-[40svh] flex-1 overflow-hidden lg:col-start-2 lg:row-start-1 lg:min-h-svh ${
+          revealed ? '' : 'opacity-0'
+        }`}
       >
         <div data-intro-photo className="absolute inset-0 will-change-transform">
           <ResponsiveImage image={images.hero} sizes={HERO_SIZES} priority className="h-full w-full object-cover" />

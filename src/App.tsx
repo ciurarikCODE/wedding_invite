@@ -14,13 +14,13 @@ const STORY_ID = 'story';
 
 export default function App() {
   const heroMediaRef = useRef<HTMLDivElement>(null);
-  /** The page photograph is visible and the page can be scrolled. */
+  /** The first page has been handed over (names and countdown appear; the page becomes interactive). */
   const [revealed, setRevealed] = useState(false);
   /** The invitation scene is still on screen (it fades out after the reveal). */
   const [sceneMounted, setSceneMounted] = useState(true);
 
-  // No scrolling while any part of the opening scene is on screen (the photograph's
-  // hand-over is fixed-position); the scrollbar gutter is reserved so nothing shifts.
+  // No scrolling while any part of the opening scene is on screen (the page photograph
+  // dissolves in under it); the scrollbar gutter is reserved so nothing shifts.
   useEffect(() => {
     document.documentElement.classList.toggle('is-locked', sceneMounted);
   }, [sceneMounted]);

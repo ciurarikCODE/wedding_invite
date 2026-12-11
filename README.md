@@ -2,7 +2,7 @@
 
 An interactive, cinematic digital wedding invitation: a static React site deployed to GitHub Pages.
 
-Guests open a link (usually from WhatsApp) and find a folded ivory invitation tied with a champagne satin ribbon. The first tap unties the bow (the loops relax, the knot comes loose, the ribbon slides apart and falls away), the card opens like a book, and the couple's photograph inside grows into the first page: photo, names, date and a live countdown, with a quiet scroll indicator. From there the page scrolls as one continuous story: a short editorial page (words only), the church, the reception, and a closing page with the couple's monogram seal.
+Guests open a link (usually from WhatsApp) and find a folded ivory invitation tied with a champagne satin ribbon, lying still on ivory paper. The first tap unties the bow (the knot relaxes, one loop and then the other is drawn back into it, the ends ease apart and the ribbon slides down and falls away in one piece), the card opens like a book and uncovers the couple's photograph, which then dissolves into the first page: photo, names, date and a live countdown, with a quiet scroll indicator. From there the page scrolls as one continuous story: a short editorial page (words only), the church, the reception, and a closing page with the couple's monogram seal.
 
 Photographs of the couple appear only at the beginning (the invitation and the first page) and in the closing.
 

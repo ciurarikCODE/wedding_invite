@@ -1,9 +1,8 @@
 import { generatedImages, type GeneratedImage } from '../config/images.generated';
 
 /**
- * `sizes` of the main photograph. The invitation's inner photo, the photo that flies
- * to the first page and the first page itself all use it, so they share one download
- * (vite.config.ts preloads the same candidates).
+ * `sizes` of the main photograph. The invitation's inner photo and the first page both
+ * use it, so they share one download (vite.config.ts preloads the same candidates).
  */
 export const HERO_SIZES = '(min-width: 1024px) 54vw, 100vw';
 

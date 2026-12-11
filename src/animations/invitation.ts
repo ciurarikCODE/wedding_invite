@@ -1,20 +1,27 @@
 /**
  * Ribbon-tied invitation — choreography (GSAP).
  *
- *   idle      the invitation drifts in (opacity + scale), floats and leans towards the mouse
- *   opening   one master timeline, started by the first tap / click:
- *     0.00  settle    the scene quiets, the greeting and the call to action withdraw
- *     0.05  untie     a tail is tugged, the loops relax, the knot comes loose and the
- *                     ribbon slides apart and falls away, piece by piece     (~1.45 s)
- *     1.10  unfold    the two halves of the card turn open like a book (3D) while the
- *                     photograph inside comes out of their shadow            (~1.4 s)
- *     2.30  flight    the photograph detaches and grows into the first page's photo
- *                     (transform + clip-path, pixel-aligned at landing)      (1.4 s)
- *     3.50  hand-over the page appears under it; it dissolves onto the identical
- *                     page photograph                                         (0.85 s)
- *     4.45  done      the scene is removed and scrolling is released
+ * The aim is a real invitation being undone by hand, filmed in still, warm light:
+ * the paper never moves on its own, the ribbon stays one continuous piece of satin,
+ * and the photograph is discovered inside the card rather than thrown at the screen.
  *
- * Only transforms, opacity and clip-path are animated. The visitor can skip at any time.
+ *   entrance  the invitation appears (opacity, a touch of scale)              0.8 s
+ *   idle      nothing moves — the card simply lies there, waiting for a tap
+ *   opening   one master timeline, started by the first tap / click (times vary a
+ *             little with the screen, because the ribbon falls out of the picture):
+ *     0.0   untie      the knot relaxes; the right loop is drawn back into it while its
+ *                      tail grows longer, then the left one; the knot loosens to a twist
+ *                      and the ends ease apart; the ribbon slides down and falls away
+ *     ~2.0  unfold     once the ribbon is clear of the card, the two halves open like a
+ *                      book; their shadow withdraws from the photograph inside      1.5 s
+ *     ~3.5  reveal     the photograph comes fully into the light, then rests       ~1.1 s
+ *     ~4.6  hand-over  the card's paper melts into the paper behind it; the printed
+ *                      photograph's edges soften as it dissolves into the first page's
+ *                      own photograph (0.97 → 1); the names and the countdown follow
+ *                                                                                   2.2 s
+ *
+ * The background is never animated. Only transforms and opacity are tweened.
+ * The visitor can skip at any time.
  */
 import { gsap } from './gsap';
 
@@ -22,11 +29,8 @@ const PART_NAMES = [
   'backdrop',
   'greeting',
   'cta',
-  'float',
-  'tilt',
-  'camera',
   'ground',
-  'invitation',
+  'card',
   'flapLeft',
   'flapRight',
   'shadeLeftFront',
@@ -34,7 +38,10 @@ const PART_NAMES = [
   'shadeRightFront',
   'shadeRightBack',
   'insideShade',
+  'insidePaper',
   'photo',
+  'caption',
+  'ribbon',
   'bandLeft',
   'bandRight',
   'sprig',
@@ -43,17 +50,10 @@ const PART_NAMES = [
   'loopLeft',
   'loopRight',
   'knot',
-  'flyer',
 ] as const;
 
 type PartName = (typeof PART_NAMES)[number];
-export type InvitationParts = Record<PartName, HTMLElement> & {
-  scene: HTMLElement;
-  /** The photograph printed inside the invitation. */
-  photoImg: HTMLImageElement;
-  /** Its copy that flies to the first page. */
-  flyerImg: HTMLImageElement;
-};
+export type InvitationParts = Record<PartName, HTMLElement> & { scene: HTMLElement };
 
 /** Collects every `[data-inv="…"]` element of the scene. */
 export function getInvitationParts(scene: HTMLElement): InvitationParts {
@@ -63,10 +63,7 @@ export function getInvitationParts(scene: HTMLElement): InvitationParts {
     if (!el) throw new Error(`Invitation part "${name}" is missing`);
     parts[name] = el;
   }
-  const photoImg = parts.photo.querySelector('img');
-  const flyerImg = parts.flyer.querySelector('img');
-  if (!photoImg || !flyerImg) throw new Error('Invitation photographs are missing');
-  return Object.assign(parts, { photoImg, flyerImg });
+  return parts;
 }
 
 /** Resting pose of the bow and the card. */
@@ -77,252 +74,172 @@ export function setupInvitation(p: InvitationParts) {
   gsap.set(p.tailLeft, { rotation: 17 });
   gsap.set(p.tailRight, { rotation: -14 });
   gsap.set(p.sprig, { rotation: -4 });
-  // The photograph waits inside slightly close; it eases back as the card opens.
-  gsap.set(p.photoImg, { scale: 1.12 });
 }
 
-/** Stage 1: the invitation appears — opacity and scale only, no bounce. */
+/** The invitation appears — opacity and a touch of scale, no bounce. The paper behind it is already there. */
 export function entrance(p: InvitationParts) {
   return gsap
-    .timeline({ delay: 0.1 })
-    .from(p.backdrop, { opacity: 0, duration: 0.8, ease: 'power1.out' }, 0)
-    .from(p.tilt, { opacity: 0, scale: 0.93, y: 14, duration: 0.8, ease: 'power2.out' }, 0.05)
-    .from(p.ground, { opacity: 0, scaleX: 0.8, duration: 0.8, ease: 'power2.out' }, 0.15)
-    .from(p.greeting, { opacity: 0, y: 14, duration: 1.1, ease: 'power2.out' }, 0.25)
-    .from(p.cta, { opacity: 0, y: 10, duration: 1, ease: 'power2.out' }, 0.6);
+    .timeline({ delay: 0.1, defaults: { ease: 'power2.out' } })
+    .from(p.card, { opacity: 0, scale: 0.97, y: 10, duration: 0.8 }, 0)
+    .from(p.ground, { opacity: 0, duration: 0.8 }, 0.1)
+    .from(p.greeting, { opacity: 0, y: 10, duration: 1 }, 0.2)
+    .from(p.cta, { opacity: 0, y: 8, duration: 0.9 }, 0.5);
 }
 
-/** While waiting: a slow breathing float and an almost imperceptible camera drift. */
-export function idle(p: InvitationParts) {
-  return [
-    // Starts after the entrance, so it never fights it for the shadow's opacity.
-    gsap
-      .timeline({ delay: 1, repeat: -1, yoyo: true, defaults: { duration: 2.8, ease: 'sine.inOut' } })
-      .to(p.float, { y: -6 }, 0)
-      .to(p.ground, { scaleX: 0.94, opacity: 0.75 }, 0),
-    gsap.to(p.camera, { scale: 1.025, duration: 7, ease: 'sine.inOut', repeat: -1, yoyo: true }),
-  ];
-}
-
-/** Desktop only: the invitation leans gently towards the mouse. Returns a cleanup function. */
-export function pointerTilt(p: InvitationParts) {
-  const rx = gsap.quickTo(p.tilt, 'rotationX', { duration: 1, ease: 'power3.out' });
-  const ry = gsap.quickTo(p.tilt, 'rotationY', { duration: 1, ease: 'power3.out' });
-  const onMove = (e: PointerEvent) => {
-    if (e.pointerType !== 'mouse') return;
-    ry((e.clientX / window.innerWidth - 0.5) * 10);
-    rx(-(e.clientY / window.innerHeight - 0.5) * 8);
-  };
-  const reset = () => {
-    rx(0);
-    ry(0);
-  };
-  p.scene.addEventListener('pointermove', onMove);
-  p.scene.addEventListener('pointerleave', reset);
-  return () => {
-    p.scene.removeEventListener('pointermove', onMove);
-    p.scene.removeEventListener('pointerleave', reset);
-  };
-}
-
-/** Straighten the invitation and withdraw the interface around it. */
+/** The words around the invitation withdraw quietly; the card itself stays exactly where it is. */
 function settle(p: InvitationParts) {
   return gsap
-    .timeline({ defaults: { duration: 0.5, ease: 'power2.out' } })
-    .to(p.tilt, { rotationX: 0, rotationY: 0 }, 0)
-    .to(p.float, { y: 0 }, 0)
-    .to(p.camera, { scale: 1 }, 0)
-    .to(p.ground, { scaleX: 1, opacity: 1 }, 0)
-    .to(p.greeting, { opacity: 0, y: -12, duration: 0.6 }, 0)
-    .to(p.cta, { opacity: 0, y: 12 }, 0);
+    .timeline({ defaults: { duration: 0.6, ease: 'power1.out' } })
+    .to(p.greeting, { opacity: 0, y: -8 }, 0)
+    .to(p.cta, { opacity: 0, y: 8 }, 0);
 }
 
+/** Where the falling ribbon goes, and when it is clear of the card. Measured once, at the tap. */
+function measureFall(p: InvitationParts) {
+  const card = p.card.getBoundingClientRect();
+  const knot = p.knot.getBoundingClientRect();
+  const knotY = knot.top + knot.height / 2;
+  // Far enough to leave the screen (tails included) …
+  const distance = Math.max(window.innerHeight - knot.top + card.width * 0.1, card.height * 0.8);
+  // … and, with a gravity ease (y ∝ t²), the moment the band has slipped past the card's lower edge.
+  const clear = Math.min(1, Math.sqrt((card.bottom - knotY + knot.height) / distance));
+  return { distance, clear };
+}
+
+const FALL = 0.95;
+
 /**
- * A ribbon piece slides and falls away under its own weight (accelerating, `power2.in`).
- * It stays fully visible while it moves and only fades during the last part of the fall —
- * never a plain fade.
+ * Stage 2: the bow comes undone — one continuous ribbon throughout. A loop is "drawn
+ * back" by shrinking into the knot from its attachment point (it ends up hidden under
+ * the knot), while the tail on that side lengthens by the same ribbon.
+ * Returns the timeline and the time at which the ribbon is clear of the card.
  */
-function fallAway(tl: gsap.core.Timeline, target: HTMLElement, vars: gsap.TweenVars, at: number, duration = 0.9) {
-  tl.to(target, { ...vars, duration, ease: 'power2.in' }, at).to(
-    target,
-    { opacity: 0, duration: duration * 0.4, ease: 'power1.in' },
-    at + duration * 0.6,
+function untie(p: InvitationParts) {
+  const w = p.card.offsetWidth;
+  const fall = measureFall(p);
+  const tl = gsap.timeline({ defaults: { ease: 'sine.inOut' } });
+
+  // 1. The knot relaxes; the loops lose a little of their spring.
+  tl.to(p.knot, { scaleX: 1.06, scaleY: 0.95, rotation: -2, duration: 0.6 }, 0)
+    .to(p.loopLeft, { rotation: 2, scale: 0.97, duration: 0.6 }, 0.05)
+    .to(p.loopRight, { rotation: -2, scale: 0.97, duration: 0.55 }, 0.1);
+
+  // 2. The right loop slips: it is drawn back into the knot and its tail hangs longer.
+  tl.to(p.loopRight, { rotation: 12, scaleX: 0.05, scaleY: 0.3, duration: 0.7, ease: 'power2.inOut' }, 0.3)
+    .to(p.tailRight, { scaleY: 1.36, rotation: -9, duration: 0.75, ease: 'power1.inOut' }, 0.38);
+
+  // 3. The left loop follows, just after.
+  tl.to(p.loopLeft, { rotation: -12, scaleX: 0.05, scaleY: 0.3, duration: 0.7, ease: 'power2.inOut' }, 0.58)
+    .to(p.tailLeft, { scaleY: 1.3, rotation: 11, duration: 0.75, ease: 'power1.inOut' }, 0.66)
+    // Both loops are now entirely under the knot.
+    .set([p.loopLeft, p.loopRight], { visibility: 'hidden' }, 1.3);
+
+  // 4. The knot loosens to a soft twist and the two ends ease apart.
+  tl.to(p.knot, { scaleX: 0.68, scaleY: 0.82, rotation: 3, duration: 0.55 }, 1.02)
+    .to(p.bandLeft, { x: -w * 0.022, duration: 0.6, ease: 'power2.out' }, 1.05)
+    .to(p.bandRight, { x: w * 0.022, duration: 0.6, ease: 'power2.out' }, 1.1)
+    .to(p.tailLeft, { x: -w * 0.026, rotation: 22, duration: 0.55, ease: 'power2.out' }, 1.05)
+    .to(p.tailRight, { x: w * 0.026, rotation: -20, duration: 0.55, ease: 'power2.out' }, 1.1)
+    .to(p.sprig, { rotation: 2, duration: 0.6 }, 1.05);
+
+  // 5. Nothing holds it any more: it slides down the card, then falls (gravity: power2.in).
+  //    One piece; one side slips a little first, the ends trail, the sprig slides out.
+  const at = 1.3;
+  tl.to(p.ribbon, { y: fall.distance, rotation: 2.5, duration: FALL, ease: 'power2.in' }, at)
+    .to(p.tailLeft, { rotation: 12, scaleY: 1.2, duration: FALL - 0.1, ease: 'power1.in' }, at + 0.1)
+    .to(p.tailRight, { rotation: -10, scaleY: 1.26, duration: FALL - 0.1, ease: 'power1.in' }, at + 0.1)
+    .to(p.bandLeft, { rotation: -1.5, duration: FALL, ease: 'power1.in' }, at)
+    .to(p.bandRight, { rotation: 1.5, duration: FALL, ease: 'power1.in' }, at)
+    .to(p.sprig, { rotation: 9, x: w * 0.03, duration: FALL - 0.15, ease: 'power1.in' }, at + 0.15);
+
+  // It only fades once it has left the card, while it falls out of the picture.
+  const fadeFrom = Math.max(fall.clear, 0.55);
+  tl.to(p.ribbon, { opacity: 0, duration: FALL * (1 - fadeFrom), ease: 'power1.in' }, at + FALL * fadeFrom);
+
+  return { tl, clearAt: at + FALL * fall.clear };
+}
+
+const UNFOLD = 1.5;
+
+/** Stage 3 (+ 4): the card opens like a book; its shadow withdraws and the photograph comes into the light. */
+function unfold(p: InvitationParts) {
+  const half = UNFOLD / 2;
+  return (
+    gsap
+      .timeline({ defaults: { ease: 'sine.inOut' } })
+      .to(p.flapLeft, { rotationY: -172, duration: UNFOLD }, 0)
+      .to(p.flapRight, { rotationY: 172, duration: UNFOLD }, 0.1)
+      // Outsides darken a little as they turn away from the light; insides brighten as they land.
+      .to(p.shadeLeftFront, { opacity: 0.45, duration: half, ease: 'sine.in' }, 0)
+      .to(p.shadeRightFront, { opacity: 0.45, duration: half, ease: 'sine.in' }, 0.1)
+      .to(p.shadeLeftBack, { opacity: 0.08, duration: half + 0.1, ease: 'sine.out' }, half)
+      .to(p.shadeRightBack, { opacity: 0.08, duration: half + 0.1, ease: 'sine.out' }, half + 0.1)
+      // The inside page leaves the halves' shadow a little after they pass: the photograph is discovered.
+      .to(p.insideShade, { opacity: 0, duration: 1.7 }, 0.15)
+      // The contact shadow widens with the open card.
+      .to(p.ground, { scaleX: 1.9, opacity: 0.85, duration: UNFOLD + 0.1 }, 0)
   );
 }
 
-/** Stage 2: the bow comes undone and the ribbon falls away, piece by piece. */
-function untie(p: InvitationParts) {
-  const w = () => p.invitation.offsetWidth;
-  const fall = () => window.innerHeight * 0.55;
-  const tl = gsap.timeline({ defaults: { ease: 'power2.inOut' } });
+/**
+ * Stage 5: the invitation gives way to the first page. First the card's paper — the
+ * open halves, the margins, the caption, the shadow — melts into the paper behind it,
+ * leaving the photograph as if printed there; then that photograph dissolves into the
+ * page's own (the same image), which comes in with a barely perceptible scale.
+ * A slow dissolve, not a zoom. The paper behind the scene is the page's own paper, so
+ * removing it changes nothing.
+ */
+function handOver(p: InvitationParts, photo: HTMLElement | null, onReveal: () => void) {
+  const tl = gsap.timeline({ defaults: { ease: 'sine.inOut' } });
+  const faces = [...p.flapLeft.children, ...p.flapRight.children];
 
-  // The tug: one tail is drawn down; the knot gives a little.
-  tl.to(p.tailRight, { rotation: -23, y: () => w() * 0.03, duration: 0.32, ease: 'power2.out' }, 0)
-    .to(p.knot, { scaleX: 1.05, scaleY: 0.94, duration: 0.24, ease: 'power2.out' }, 0.03);
+  tl.to([...faces, p.insidePaper, p.caption, p.ground], { opacity: 0, duration: 1 }, 0)
+    .to(p.backdrop, { opacity: 0, duration: 0.9 }, 0.15)
+    // The photograph drifts the same way as the page's (forward, by a hair) while its
+    // edges melt and it fades — so it blends into the page photograph, never sits on it as a box.
+    .to(p.card, { scale: 1.03, duration: 1.6 }, 0.2)
+    .fromTo(p.photo, { '--feather': '0%' }, { '--feather': '42%', duration: 0.95 }, 0.35)
+    .to(p.photo, { opacity: 0, duration: 0.85 }, 0.5);
 
-  // The loops relax: they lose their fullness and droop towards the knot.
-  tl.to(p.loopLeft, { rotation: -26, scaleX: 0.62, scaleY: 0.8, duration: 0.68 }, 0.14)
-    .to(p.loopRight, { rotation: 28, scaleX: 0.6, scaleY: 0.78, duration: 0.68 }, 0.22);
-
-  // The knot comes loose.
-  tl.to(p.knot, { scaleX: 0.84, scaleY: 0.9, rotation: 9, y: () => w() * 0.015, duration: 0.42 }, 0.38);
-
-  // The ends slide apart in opposite directions and everything falls, down and to the side.
-  fallAway(tl, p.tailLeft, { x: () => -w() * 0.2, y: fall, rotation: 46 }, 0.6);
-  fallAway(tl, p.tailRight, { x: () => w() * 0.24, y: fall, rotation: -50 }, 0.64);
-  fallAway(tl, p.bandLeft, { xPercent: -72, y: () => fall() * 0.75, rotation: -10 }, 0.55, 0.95);
-  fallAway(tl, p.bandRight, { xPercent: 72, y: () => fall() * 0.75, rotation: 10 }, 0.61, 0.95);
-  fallAway(tl, p.loopLeft, { x: () => -w() * 0.1, y: fall, rotation: -68 }, 0.74, 0.85);
-  fallAway(tl, p.loopRight, { x: () => w() * 0.12, y: fall, rotation: 72 }, 0.8, 0.85);
-  fallAway(tl, p.knot, { y: fall, rotation: 34 }, 0.82, 0.8);
-  fallAway(tl, p.sprig, { x: () => w() * 0.08, y: fall, rotation: 26 }, 0.7, 0.9);
-
+  if (photo) {
+    // Grow from the edge that touches the screen, so no gap ever opens there.
+    const wide = window.matchMedia('(min-width: 1024px)').matches;
+    tl.fromTo(
+      photo,
+      { opacity: 0, scale: 0.97, transformOrigin: wide ? '100% 0%' : '50% 0%' },
+      { opacity: 1, scale: 1, duration: 1.5, clearProps: 'transform,transformOrigin' },
+      0.7,
+    );
+  }
+  // The names and the countdown start once the photograph is almost entirely there.
+  tl.call(onReveal, undefined, 1.8);
   return tl;
 }
 
-/** Stage 3 (+ the start of stage 4): the card opens like a book and the photograph comes into the light. */
-function unfold(p: InvitationParts) {
-  return (
-    gsap
-      .timeline({ defaults: { ease: 'power2.inOut' } })
-      .to(p.flapLeft, { rotationY: -168, duration: 1.35 }, 0)
-      .to(p.flapRight, { rotationY: 168, duration: 1.35 }, 0.08)
-      // Outsides darken as they turn away from the light; insides brighten as they land.
-      .to([p.shadeLeftFront, p.shadeRightFront], { opacity: 0.55, duration: 0.68, ease: 'power1.in' }, 0)
-      .to([p.shadeLeftBack, p.shadeRightBack], { opacity: 0.06, duration: 0.7, ease: 'power1.out' }, 0.7)
-      // The inside page leaves the shadow of the halves; the photograph eases back from its close-up.
-      .to(p.insideShade, { opacity: 0, duration: 1.2, ease: 'power1.inOut' }, 0.1)
-      .to(p.photoImg, { scale: 1, duration: 1.3, ease: 'power2.out' }, 0.05)
-      // The shadow spreads with the open card; the camera moves in towards the photograph.
-      .to(p.ground, { scaleX: 1.85, opacity: 0.8, duration: 1.35 }, 0)
-      .to(p.camera, { scale: 1.08, duration: 1.35 }, 0)
-  );
-}
-
-// ── Flight geometry ─────────────────────────────────────────────────────────
-
-interface Rect {
-  left: number;
-  top: number;
-  width: number;
-  height: number;
-}
-
-/** `object-position` as fractions, e.g. "50% 40%" → [0.5, 0.4]. */
-function objectPosition(img: HTMLImageElement): [number, number] {
-  const [x = '50%', y = '50%'] = getComputedStyle(img).objectPosition.split(' ');
-  const fraction = (v: string) => (v.endsWith('%') ? parseFloat(v) / 100 : 0.5);
-  return [fraction(x), fraction(y)];
-}
-
-function naturalSize(img: HTMLImageElement): [number, number] {
-  if (img.naturalWidth && img.naturalHeight) return [img.naturalWidth, img.naturalHeight];
-  const w = Number(img.getAttribute('width'));
-  const h = Number(img.getAttribute('height'));
-  return w && h ? [w, h] : [img.offsetWidth || 1, img.offsetHeight || 1];
-}
-
-/** Where the whole picture is drawn when it covers `box` (object-fit: cover). */
-function coverRect(box: Rect, [nw, nh]: [number, number], [px, py]: [number, number]): Rect {
-  const k = Math.max(box.width / nw, box.height / nh);
-  const width = nw * k;
-  const height = nh * k;
-  return { left: box.left + (box.width - width) * px, top: box.top + (box.height - height) * py, width, height };
-}
-
-const px = (n: number) => `${Math.round(n * 100) / 100}px`;
-/** A window inside `stage`, as a clip-path. */
-const insetOf = (r: Rect, stage: Rect) =>
-  `inset(${px(r.top - stage.top)} ${px(stage.left + stage.width - r.left - r.width)} ${px(
-    stage.top + stage.height - r.top - r.height,
-  )} ${px(r.left - stage.left)})`;
-
-/**
- * The flying photograph is the whole picture, sized as it will be drawn on the page
- * and moved with transforms only; a clip-path window shows exactly the part visible in
- * the invitation, then exactly the part visible on the page.
- */
-function measureFlight(p: InvitationParts, target: HTMLElement) {
-  const frame = target.getBoundingClientRect();
-  if (frame.width < 1 || frame.height < 1) return null;
-  const targetImg = target.querySelector('img');
-  const stage = p.flyer.getBoundingClientRect();
-  const natural = naturalSize(p.photoImg);
-
-  const from = coverRect(p.photoImg.getBoundingClientRect(), natural, objectPosition(p.photoImg));
-  const to = coverRect(
-    targetImg?.getBoundingClientRect() ?? frame,
-    natural,
-    objectPosition(targetImg ?? p.photoImg),
-  );
-
-  return {
-    size: { width: to.width, height: to.height },
-    from: {
-      x: from.left - stage.left,
-      y: from.top - stage.top,
-      scale: from.width / to.width,
-      clip: insetOf(p.photo.getBoundingClientRect(), stage),
-    },
-    to: { x: to.left - stage.left, y: to.top - stage.top, clip: insetOf(frame, stage) },
-  };
-}
-
-/** Gets going soon after the card is open, then lands softly. */
-const FLIGHT_EASE = 'power3.inOut';
+/** Pause on the open invitation before moving on. */
+const HOLD = 0.75;
 
 export interface OpeningCallbacks {
-  /** The first page's photo frame — measured at the moment the photograph lifts off. */
+  /** The first page's photo frame (it dissolves in during the hand-over). */
   target: () => HTMLElement | null;
-  /** The flying photograph now covers the page photograph exactly. */
-  onLand: () => void;
-  /** There is nowhere to land (e.g. the page photo is hidden): finish another way. */
-  onNoTarget: () => void;
+  /** The first page can appear (names, countdown) and becomes interactive. */
+  onReveal: () => void;
   /** Everything is done; the scene can be removed. */
   onComplete: () => void;
 }
 
-/** The master timeline: settle → untie → unfold → flight → hand-over. Plays once. */
+/** The master timeline: settle → untie → unfold → reveal → hand-over. Plays once. */
 export function openingTimeline(p: InvitationParts, cb: OpeningCallbacks) {
-  const flight = { x: 0, y: 0, clip: 'inset(0px 0px 0px 0px)' };
-  const tl = gsap.timeline();
+  const tl = gsap.timeline({ onComplete: cb.onComplete });
+  const { tl: untying, clearAt } = untie(p);
+  const unfoldAt = 0.1 + clearAt;
 
-  // The flight starts while the halves are still settling open, so the photograph never waits.
-  tl.add(settle(p), 0).add(untie(p), 0.05).add(unfold(p), 1.1).addLabel('flight', 2.3);
-
-  // Stage 4 → 5: the photograph lifts off the card and grows into the first page.
-  tl.call(
-    () => {
-      const target = cb.target();
-      const geometry = target && measureFlight(p, target);
-      if (!geometry) {
-        tl.kill();
-        cb.onNoTarget();
-        return;
-      }
-      gsap.set(p.flyerImg, { ...geometry.size, x: geometry.from.x, y: geometry.from.y, scale: geometry.from.scale });
-      gsap.set(p.flyer, { clipPath: geometry.from.clip, visibility: 'visible' });
-      gsap.set(p.photo, { visibility: 'hidden' });
-      Object.assign(flight, geometry.to);
-    },
-    undefined,
-    'flight',
-  )
-    // Function-based values are read when the tweens start — just after the call above.
-    .to(p.flyerImg, { x: () => flight.x, y: () => flight.y, scale: 1, duration: 1.4, ease: FLIGHT_EASE }, 'flight')
-    .to(p.flyer, { clipPath: () => flight.clip, duration: 1.4, ease: FLIGHT_EASE }, 'flight')
-    // The invitation withdraws while the paper backdrop dissolves into the page.
-    .to(p.camera, { opacity: 0, scale: 1, y: 26, duration: 0.95, ease: 'power2.in' }, 'flight+=0.05')
-    .to(p.ground, { opacity: 0, duration: 0.6, ease: 'power1.out' }, 'flight+=0.05')
-    .to(p.backdrop, { opacity: 0, duration: 1.1, ease: 'power1.inOut' }, 'flight+=0.3')
-    // At 86% of the flight the photo is already >99% in place; the page photo under it
-    // can appear now (its edges are masked into the paper, so nothing peeks out).
-    .addLabel('land', 'flight+=1.2')
-    .call(cb.onLand, undefined, 'land')
-    // Dissolving the flying photo reveals the page photo underneath (same image, same crop),
-    // whose edges melt into the paper.
-    .to(p.flyer, { opacity: 0, duration: 0.85, ease: 'power1.inOut' }, 'flight+=1.3')
-    .call(cb.onComplete);
+  tl.add(settle(p), 0)
+    .add(untying, 0.1)
+    // The card opens only once the ribbon has left it.
+    .add(unfold(p), unfoldAt)
+    // The photograph is fully lit ~1.85 s into the unfold; let it rest.
+    .add(handOver(p, cb.target(), cb.onReveal), unfoldAt + 1.85 + HOLD);
 
   return tl;
 }
