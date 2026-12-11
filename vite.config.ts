@@ -35,7 +35,7 @@ function invitationHead(): Plugin {
   const heroSrcset = hero?.widths.map((w) => `./images/${wedding.images.hero.src}-${w}.avif ${w}w`).join(', ');
 
   /**
-   * Fonts the envelope shows first (italic greeting, spaced-capital labels; latin-ext
+   * Fonts the opening invitation shows first (italic greeting, spaced-capital labels; latin-ext
    * carries the Romanian ă â î ș ț). Without a preload the browser only discovers them
    * after the script has run, and the greeting visibly swaps typeface while fading in.
    */

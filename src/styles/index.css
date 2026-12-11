@@ -2,7 +2,7 @@
 @import "@fontsource-variable/cormorant-garamond";
 @import "@fontsource-variable/cormorant-garamond/wght-italic.css";
 @import "@fontsource-variable/jost";
-@import "./envelope.css";
+@import "./invitation.css";
 
 /* ─────────────────────────────────────────────────────────────────────────────
    Design tokens — "Luxury Editorial Wedding"
@@ -38,7 +38,7 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
-    /* Reserve the scrollbar gutter so locking scroll during the envelope never shifts layout. */
+    /* Reserve the scrollbar gutter so locking scroll during the opening never shifts layout. */
     scrollbar-gutter: stable;
   }
 
@@ -182,19 +182,83 @@
   }
 }
 
-/* ── Scroll cue ───────────────────────────────────────────────────────────── */
+/* ── Scroll indicator (first page) ────────────────────────────────────────
+   A fine champagne line; a bead of light slides down it and a small chevron
+   nods in the same rhythm. Slow, eased, low contrast: a suggestion, not a call.
+   (CSS animates the inner parts; GSAP only fades the link itself on scroll.) */
 
-.scroll-cue > span {
-  animation: scroll-cue 2.6s var(--ease-silk) infinite;
+.scroll-hint {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.9rem;
+  color: var(--color-gold);
+  opacity: 0.85;
+  -webkit-tap-highlight-color: transparent;
 }
 
-@keyframes scroll-cue {
+.scroll-hint-track {
+  position: relative;
+  display: block;
+  width: 1px;
+  height: clamp(1.9rem, 5svh, 3rem);
+  overflow: hidden;
+}
+
+.scroll-hint-track::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  opacity: 0.22;
+}
+
+.scroll-hint-bead {
+  position: absolute;
+  inset: 0 0 auto;
+  display: block;
+  height: 55%;
+  background: linear-gradient(to bottom, transparent, currentColor);
+  animation: scroll-hint-bead 2.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+.scroll-hint-arrow {
+  display: block;
+  width: 0.8rem;
+  height: auto;
+  overflow: visible;
+  animation: scroll-hint-arrow 2.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+@keyframes scroll-hint-bead {
   0% {
     transform: translateY(-100%);
+    opacity: 0;
   }
-  60%,
+  20% {
+    opacity: 1;
+  }
+  70%,
   100% {
-    transform: translateY(100%);
+    transform: translateY(185%);
+    opacity: 0;
+  }
+}
+
+@keyframes scroll-hint-arrow {
+  0%,
+  40% {
+    transform: translateY(-2px);
+    opacity: 0.45;
+  }
+  70% {
+    transform: translateY(2.5px);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-2px);
+    opacity: 0.45;
   }
 }
 
@@ -236,9 +300,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .scroll-cue > span,
+  .scroll-hint-bead,
+  .scroll-hint-arrow,
   .digit-in {
     animation: none;
+  }
+  .scroll-hint-bead {
+    transform: translateY(45%);
   }
   .digit-out {
     display: none;

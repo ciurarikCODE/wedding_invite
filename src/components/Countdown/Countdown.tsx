@@ -40,8 +40,12 @@ function Digits({ value }: { value: number }) {
 }
 
 /** Numerals and separators share one size so the separators can be measured in em. */
-const NUMERAL_SIZE = 'text-[clamp(2.75rem,11vw,4.5rem)]';
+const NUMERAL_SIZE = 'text-[clamp(1.9rem,8.4vw,2.6rem)] lg:text-[2.85rem]';
 
+/**
+ * Compact live countdown for the first page — engraved numerals, no boxes. It is the
+ * only countdown on the page; the logic lives in `useCountdown` (one timer, cleared on unmount).
+ */
 export function Countdown() {
   const { days, hours, minutes, seconds, done, now } = useCountdown(countdownTarget);
   const { labels, messages } = wedding;
@@ -49,7 +53,7 @@ export function Countdown() {
   if (done) {
     // "Today is the big day" stops being true when the day is over.
     if (now >= weddingDayEnd.getTime()) return null;
-    return <p className="lede text-[clamp(1.75rem,6vw,2.5rem)] text-ink">{messages.countdownDone}</p>;
+    return <p className="lede text-[clamp(1.5rem,5.5vw,2.1rem)] text-ink">{messages.countdownDone}</p>;
   }
 
   const units = [
@@ -72,14 +76,14 @@ export function Countdown() {
             // A short gold hairline beside the numerals only — no boxes, no full-height rules.
             <span
               aria-hidden="true"
-              className={`${NUMERAL_SIZE} mx-[clamp(0.55rem,3vw,1.6rem)] mt-[0.16em] h-[0.74em] w-px bg-gold/45`}
+              className={`${NUMERAL_SIZE} mx-[clamp(0.6rem,3.4vw,1.15rem)] mt-[0.18em] h-[0.66em] w-px bg-gold/45`}
             />
           )}
-          <div data-count-unit className="flex min-w-[3.4rem] flex-col items-center">
+          <div className="flex min-w-[2.9rem] flex-col items-center">
             <span className={`display tabular ${NUMERAL_SIZE} text-ink`}>
               <Digits value={unit.value} />
             </span>
-            <span className="eyebrow mt-3 text-[0.58rem] tracking-[0.28em] text-ink-soft sm:text-[0.65rem]">
+            <span className="eyebrow mt-1.5 text-[0.55rem] tracking-[0.26em] text-ink-soft sm:text-[0.6rem]">
               {unit.label}
             </span>
           </div>

@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import App from './App';
 import './styles/index.css';
 
-// The story always begins with the envelope, at the top of the page.
+// The story always begins with the ribbon-tied invitation, at the top of the page.
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 window.scrollTo(0, 0);
 

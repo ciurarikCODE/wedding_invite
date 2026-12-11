@@ -1,0 +1,618 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   RIBBON-TIED INVITATION
+   A folded ivory card (two halves meeting at the centre, like a book seen from
+   the front) tied with a champagne satin ribbon. Layers, back → front:
+     .inv-inside    the inside page with the couple's photograph
+     .inv-half      the two halves of the cover — the only true 3D elements:
+                    each turns on its outer edge (rotateY) with two faces
+     .ribbon        bands, olive sprig, tails, loops, knot (all 2D, independent)
+   The card carries the perspective; nothing above it uses preserve-3d, so paint
+   order stays predictable on every browser (incl. iOS Safari).
+   Sizes derive from --inv-w so the whole object scales as one.
+   ───────────────────────────────────────────────────────────────────────────── */
+
+.inv-scene {
+  --inv-w: min(64vw, 22rem, 35svh);
+  --inv-h: calc(var(--inv-w) * 1.42);
+  /* ribbon centre line, measured from the top of the card */
+  --band-y: calc(var(--inv-h) * 0.58);
+  --band-h: calc(var(--inv-w) * 0.088);
+  --paper-hi: #fcf9f2;
+  --paper: #f5eee2;
+  --paper-lo: #e9dfcc;
+  --grain: url("/images/textures/paper-grain.svg");
+
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.inv-scene[data-state="completed"] {
+  pointer-events: none;
+}
+
+.inv-backdrop {
+  position: absolute;
+  inset: 0;
+  background-color: #efe7d9;
+  background-image:
+    radial-gradient(120% 70% at 16% -6%, rgb(255 248 230 / 0.95), rgb(255 248 230 / 0) 58%),
+    radial-gradient(110% 85% at 50% 52%, rgb(120 92 55 / 0) 45%, rgb(120 92 55 / 0.2) 100%),
+    var(--grain),
+    linear-gradient(180deg, #f5efe4 0%, #ebe2d2 100%);
+  background-size: auto, auto, 240px 240px, auto;
+}
+
+.inv-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(1.5rem, 5svh, 3rem);
+  padding: 1.5rem 1rem;
+  text-align: center;
+}
+
+.inv-greeting {
+  max-width: 19ch;
+  font-family: var(--font-serif);
+  font-size: clamp(1.4rem, 5.2vw, 2rem);
+  font-style: italic;
+  font-weight: 350;
+  line-height: 1.25;
+  color: var(--color-ink);
+  text-wrap: balance;
+}
+
+.inv-greeting-eyebrow {
+  display: block;
+  margin-bottom: 0.9rem;
+  color: var(--color-gold-deep);
+}
+
+/* The whole invitation is one big, touch-friendly button. */
+.inv-button {
+  all: unset;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(1.75rem, 5.5svh, 3rem);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.inv-button:focus-visible .invitation {
+  outline: 1.5px solid var(--color-gold);
+  outline-offset: 12px;
+}
+
+.inv-holder,
+.inv-float,
+.inv-tilt,
+.inv-camera {
+  position: relative;
+  display: block;
+}
+
+.inv-float {
+  z-index: 1;
+  perspective: 1400px;
+  will-change: transform;
+}
+
+.inv-tilt,
+.inv-camera {
+  will-change: transform;
+}
+
+/* Soft contact shadow under the card; it widens as the card opens. */
+.inv-ground {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  bottom: calc(var(--inv-h) * -0.075);
+  height: calc(var(--inv-h) * 0.15);
+  background: radial-gradient(closest-side, rgb(74 52 26 / 0.3), rgb(74 52 26 / 0));
+  pointer-events: none;
+}
+
+.invitation {
+  position: relative;
+  display: block;
+  width: var(--inv-w);
+  height: var(--inv-h);
+  perspective: calc(var(--inv-w) * 4.5);
+}
+
+.invitation span {
+  display: block;
+}
+
+/* ── Inside page ─────────────────────────────────────────────────────────── */
+
+.inv-inside {
+  position: absolute;
+  inset: 0;
+  border-radius: 2px;
+  background-color: var(--paper-hi);
+  background-image: var(--grain);
+  background-size: 240px 240px;
+  box-shadow:
+    0 0 0 0.5px rgb(74 52 26 / 0.14),
+    0 1px 2px rgb(74 52 26 / 0.1),
+    0 18px 34px -16px rgb(74 52 26 / 0.38),
+    0 40px 70px -36px rgb(74 52 26 / 0.32);
+}
+
+.inv-photo {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 5.6%;
+  bottom: 14%;
+  overflow: hidden;
+  background: var(--color-champagne);
+}
+
+.inv-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  will-change: transform;
+}
+
+/* a fine light rule printed around the photograph */
+.inv-photo::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1px solid rgb(251 248 242 / 0.5);
+  pointer-events: none;
+}
+
+.inv-inside-caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 5%;
+  font-family: var(--font-sans);
+  font-size: max(7px, calc(var(--inv-w) * 0.034));
+  font-weight: 420;
+  letter-spacing: 0.32em;
+  text-align: center;
+  color: var(--color-gold-deep);
+}
+
+/* While the halves are closed the inside lies in their shadow (animated: opacity only). */
+.inv-inside-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(52 36 18 / 0.5), rgb(52 36 18 / 0.18) 50%, rgb(52 36 18 / 0.5));
+}
+
+/* ── The two halves of the cover ─────────────────────────────────────────── */
+
+.inv-half {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.inv-half--left {
+  left: 0;
+  transform-origin: 0% 50%;
+}
+
+.inv-half--right {
+  right: 0;
+  transform-origin: 100% 50%;
+}
+
+.inv-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.inv-half--left .inv-face--front {
+  border-radius: 2px 0 0 2px;
+  /* the fold: a hairline of shade where the halves meet */
+  box-shadow: inset -1px 0 0 rgb(74 52 26 / 0.16);
+}
+
+.inv-half--right .inv-face--front {
+  border-radius: 0 2px 2px 0;
+  box-shadow: inset 1px 0 0 rgb(255 255 255 / 0.55);
+}
+
+.inv-face--back {
+  transform: rotateY(180deg);
+  background-color: var(--paper);
+  background-image: var(--grain), linear-gradient(180deg, var(--paper-hi), var(--paper-lo));
+  background-size: 240px 240px, auto;
+  box-shadow: 0 10px 26px -14px rgb(74 52 26 / 0.4);
+}
+
+.inv-half--left .inv-face--back {
+  border-radius: 0 2px 2px 0;
+}
+
+.inv-half--right .inv-face--back {
+  border-radius: 2px 0 0 2px;
+}
+
+.inv-face-frame {
+  position: absolute;
+  inset: 4.5% 9%;
+  border: 1px solid rgb(163 134 79 / 0.28);
+}
+
+/* Light falloff while a face turns (animated: opacity only). */
+.inv-shade {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.inv-half--left .inv-face--front .inv-shade {
+  background: linear-gradient(90deg, rgb(52 36 18 / 0.12), rgb(52 36 18 / 0.48));
+}
+
+.inv-half--right .inv-face--front .inv-shade {
+  background: linear-gradient(270deg, rgb(52 36 18 / 0.12), rgb(52 36 18 / 0.48));
+}
+
+.inv-face--back .inv-shade {
+  opacity: 0.6;
+  background: linear-gradient(90deg, rgb(52 36 18 / 0.4), rgb(52 36 18 / 0.15));
+}
+
+/* ── Printed cover (twice as wide as a half; each half shows its own side) ── */
+
+.inv-cover {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 200%;
+  background-color: var(--paper);
+  background-image:
+    var(--grain),
+    radial-gradient(120% 80% at 18% 0%, rgb(255 253 247 / 0.9), rgb(255 253 247 / 0) 62%),
+    linear-gradient(160deg, var(--paper-hi) 0%, var(--paper) 55%, var(--paper-lo) 100%);
+  background-size: 240px 240px, auto, auto;
+}
+
+.inv-half--left .inv-cover {
+  left: 0;
+}
+
+.inv-half--right .inv-cover {
+  right: 0;
+}
+
+/* A gold double rule, as if foil-stamped */
+.inv-cover-frame {
+  position: absolute;
+  inset: calc(var(--inv-w) * 0.045);
+  border: 1px solid rgb(163 134 79 / 0.55);
+}
+
+.inv-cover-frame::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 0.5px solid rgb(163 134 79 / 0.35);
+}
+
+.inv-monogram {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 15%;
+  font-family: var(--font-serif);
+  font-size: calc(var(--inv-w) * 0.19);
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1;
+  text-align: center;
+  color: var(--color-gold);
+  background-image: linear-gradient(
+    120deg,
+    #8a6d3b 0%,
+    #b8975a 30%,
+    #e9d7a8 46%,
+    #c4a466 56%,
+    #8f7240 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.invitation .inv-monogram-amp {
+  display: inline-block;
+  margin: 0 0.04em;
+  font-size: 0.56em;
+  vertical-align: 0.32em;
+}
+
+.inv-cover-rule {
+  position: absolute;
+  left: 43%;
+  right: 43%;
+  top: 37%;
+  height: 1px;
+  background: rgb(163 134 79 / 0.5);
+}
+
+.inv-cover-date {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 9%;
+  font-family: var(--font-sans);
+  font-size: max(7px, calc(var(--inv-w) * 0.036));
+  font-weight: 420;
+  letter-spacing: 0.34em;
+  text-align: center;
+  color: var(--color-gold-deep);
+}
+
+/* ── Ribbon ──────────────────────────────────────────────────────────────── */
+
+.ribbon {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.invitation .ribbon > span {
+  position: absolute;
+  will-change: transform;
+}
+
+.ribbon svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* The band wraps around the card; it is cut at the bow into two halves that slide apart. */
+.ribbon-band {
+  top: calc(var(--band-y) - var(--band-h) / 2);
+  width: 50%;
+  height: var(--band-h);
+  overflow: hidden;
+  background-image:
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.05) 0 1px, transparent 1px 3px),
+    linear-gradient(
+      180deg,
+      #b39969 0%,
+      #dcc7a0 12%,
+      #f6ebd4 30%,
+      #ecdcbb 48%,
+      #dcc59d 70%,
+      #c7ad81 88%,
+      #a88d62 100%
+    );
+  box-shadow:
+    0 1px 1px rgb(74 52 26 / 0.2),
+    0 3px 6px -3px rgb(74 52 26 / 0.4);
+}
+
+.ribbon-band--left {
+  left: 0;
+  transform-origin: 100% 50%;
+}
+
+.ribbon-band--right {
+  right: 0;
+  transform-origin: 0% 50%;
+}
+
+/* where the band turns around the card's edge */
+.ribbon-band::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 4%;
+}
+
+.ribbon-band--left::before {
+  left: 0;
+  background: linear-gradient(90deg, rgb(90 66 36 / 0.32), rgb(90 66 36 / 0));
+}
+
+.ribbon-band--right::before {
+  right: 0;
+  background: linear-gradient(270deg, rgb(90 66 36 / 0.32), rgb(90 66 36 / 0));
+}
+
+/* An occasional sheen of light runs along the satin, inviting the touch. */
+.ribbon-band::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 40%;
+  background: linear-gradient(100deg, rgb(255 251 240 / 0), rgb(255 251 240 / 0.6) 50%, rgb(255 251 240 / 0));
+  transform: translateX(-120%);
+  animation: ribbon-sheen 6.5s var(--ease-silk) 1.8s infinite;
+}
+
+.ribbon-band--right::after {
+  animation-delay: 2.55s;
+}
+
+@keyframes ribbon-sheen {
+  0% {
+    transform: translateX(-120%);
+  }
+  13%,
+  100% {
+    transform: translateX(260%);
+  }
+}
+
+.inv-scene:not([data-state="idle"]) .ribbon-band::after {
+  animation: none;
+  opacity: 0;
+}
+
+.ribbon-knot,
+.ribbon-loop,
+.ribbon-tail,
+.ribbon-sprig {
+  filter: drop-shadow(0 1.5px 1.5px rgb(60 42 20 / 0.26));
+}
+
+.ribbon-knot {
+  left: calc(50% - var(--inv-w) * 0.055);
+  top: calc(var(--band-y) - var(--inv-w) * 0.0575);
+  width: calc(var(--inv-w) * 0.11);
+}
+
+/* Loops attach to the knot at 96.7% / 51% of their own box (see RibbonLoop). */
+.ribbon-loop {
+  top: calc(var(--band-y) - var(--inv-w) * 0.115);
+  width: calc(var(--inv-w) * 0.3);
+}
+
+.ribbon-loop--left {
+  left: calc(50% - var(--inv-w) * 0.32);
+  transform-origin: 96.7% 51%;
+}
+
+.ribbon-loop--right {
+  left: calc(50% + var(--inv-w) * 0.02);
+  transform-origin: 3.3% 51%;
+}
+
+.ribbon-tail {
+  top: calc(var(--band-y) - var(--inv-w) * 0.01);
+  width: calc(var(--inv-w) * 0.075);
+  transform-origin: 50% 0%;
+}
+
+.ribbon-tail--left {
+  left: calc(50% - var(--inv-w) * 0.068);
+}
+
+.ribbon-tail--right {
+  left: calc(50% - var(--inv-w) * 0.006);
+}
+
+/* A sprig of olive tucked under the bow; its stem starts behind the knot. */
+.ribbon-sprig {
+  left: calc(50% - var(--inv-w) * 0.022);
+  top: calc(var(--band-y) - var(--inv-w) * 0.29);
+  width: calc(var(--inv-w) * 0.46);
+  transform-origin: 4% 94%;
+}
+
+/* ── Call to action ──────────────────────────────────────────────────────── */
+
+.inv-cta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+  color: var(--color-ink);
+}
+
+.inv-cta > span {
+  display: block;
+}
+
+.inv-cta-line {
+  width: 2.5rem;
+  height: 1px;
+  background: var(--color-gold);
+  transform-origin: center;
+  animation: inv-line 2.8s var(--ease-silk) infinite;
+}
+
+@keyframes inv-line {
+  0%,
+  100% {
+    transform: scaleX(0.35);
+    opacity: 0.5;
+  }
+  50% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+.inv-hint {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1rem;
+  color: var(--color-ink-soft);
+}
+
+/* ── The photograph that flies to the first page ─────────────────────────
+   The whole picture, at the size it will have on the page, moved by transform;
+   a clip-path window shows only what is visible at each moment. */
+
+.inv-flyer {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  visibility: hidden;
+  pointer-events: none;
+  will-change: clip-path;
+}
+
+.inv-flyer img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: none;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.inv-skip {
+  position: absolute;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  z-index: 3;
+  padding: 0.75rem 1rem;
+  color: var(--color-ink-soft);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+.inv-scene[data-state="opening"] .inv-skip {
+  opacity: 0.8;
+  pointer-events: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ribbon-band::after,
+  .inv-cta-line {
+    animation: none;
+  }
+  .ribbon-band::after {
+    display: none;
+  }
+}

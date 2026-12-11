@@ -1,22 +1,25 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ScrollTrigger } from './animations/gsap';
-import { Envelope } from './components/Envelope/Envelope';
+import { RibbonInvitation } from './components/RibbonInvitation/RibbonInvitation';
 import { SectionTransition } from './components/SectionTransition/SectionTransition';
 import { wedding } from './config/wedding.config';
 import { Church } from './sections/Church/Church';
 import { FinalMessage } from './sections/FinalMessage/FinalMessage';
-import { Introduction, Story } from './sections/Introduction/Introduction';
+import { Introduction } from './sections/Introduction/Introduction';
 import { Reception } from './sections/Reception/Reception';
-import { WeddingDate } from './sections/WeddingDate/WeddingDate';
+import { Story } from './sections/Story/Story';
+
+/** The section the first page's scroll indicator leads to. */
+const STORY_ID = 'story';
 
 export default function App() {
   const heroMediaRef = useRef<HTMLDivElement>(null);
   /** The page photograph is visible and the page can be scrolled. */
   const [revealed, setRevealed] = useState(false);
-  /** The envelope scene is still on screen (it fades out after the reveal). */
+  /** The invitation scene is still on screen (it fades out after the reveal). */
   const [sceneMounted, setSceneMounted] = useState(true);
 
-  // No scrolling while any part of the envelope scene is on screen (the photograph's
+  // No scrolling while any part of the opening scene is on screen (the photograph's
   // hand-over is fixed-position); the scrollbar gutter is reserved so nothing shifts.
   useEffect(() => {
     document.documentElement.classList.toggle('is-locked', sceneMounted);
@@ -42,13 +45,13 @@ export default function App() {
 
   return (
     <>
-      {sceneMounted && <Envelope heroMediaRef={heroMediaRef} onReveal={handleReveal} onDone={handleDone} />}
+      {sceneMounted && <RibbonInvitation heroMediaRef={heroMediaRef} onReveal={handleReveal} onDone={handleDone} />}
 
-      {/* One continuous sheet of paper behind every light scene — no seams between sections. */}
+      {/* One continuous sheet of paper behind every light scene — no seams between sections.
+          Photographs of the couple appear only on the first page and in the closing. */}
       <main className="paper" inert={!revealed}>
-        <Introduction mediaRef={heroMediaRef} revealed={revealed} />
-        <Story />
-        <WeddingDate />
+        <Introduction mediaRef={heroMediaRef} revealed={revealed} nextId={STORY_ID} />
+        <Story id={STORY_ID} />
         <SectionTransition text={wedding.messages.ceremonyInterlude} tone="light" />
         <Church />
         <SectionTransition text={wedding.messages.receptionInterlude} tone="dark" />

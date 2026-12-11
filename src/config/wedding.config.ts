@@ -77,24 +77,25 @@ export interface WeddingConfig {
   countdownTime?: string;
   ceremony: Venue;
   reception: Venue;
+  /**
+   * Photographs of the couple appear only at the very beginning (inside the
+   * ribbon-tied invitation, then the first page) and at the very end.
+   */
   images: {
-    /** Main photograph — appears on the invitation card and as the introduction. */
+    /** Main photograph — revealed inside the invitation, then the first page. */
     hero: ImageRef;
-    /** Arched photograph in the date section. */
-    together: ImageRef;
     /** Closing photograph. */
     closing: ImageRef;
-    /** Optional individual portraits for the "two hearts" composition. */
-    bride?: ImageRef;
-    groom?: ImageRef;
   };
   messages: {
+    /** Greeting above the ribbon-tied invitation. */
     envelopeIntro: string;
     /** Used when the link contains ?to=Name — "{name}" is replaced. */
     envelopeGreeting: string;
     heroEyebrow: string;
+    /** Opening line of the second section. */
     introduction: string;
-    dateEyebrow: string;
+    /** Second paragraph of the second section. */
     dateMessage: string;
     ceremonyInterlude: string;
     receptionInterlude: string;
@@ -109,6 +110,7 @@ export interface WeddingConfig {
     openInvitation: string;
     openInvitationHint: string;
     skipAnimation: string;
+    /** Screen-reader name of the animated scroll indicator (not shown on screen). */
     scroll: string;
     and: string;
     days: string;
@@ -179,25 +181,10 @@ export const wedding: WeddingConfig = {
       alt: 'Mirii se plimbă braț la braț pe o pajiște însorită, zâmbindu-și unul altuia',
       position: '50% 40%',
     },
-    together: {
-      src: 'couple/together',
-      alt: 'Mirii, față în față, în fața unor draperii albe, cu buchetul de mireasă',
-      position: '50% 30%',
-    },
     closing: {
       src: 'couple/embrace',
       alt: 'Mirele o sărută pe frunte pe mireasă, care închide ochii',
       position: '50% 32%',
-    },
-    bride: {
-      src: 'couple/bride',
-      alt: 'Mireasa, zâmbind, cu o umbreluță albă și buchetul în mână',
-      position: '50% 32%',
-    },
-    groom: {
-      src: 'couple/groom',
-      alt: 'Mirele, într-un costum de culoarea nisipului, privind în depărtare',
-      position: '55% 30%',
     },
   },
 
@@ -206,7 +193,6 @@ export const wedding: WeddingConfig = {
     envelopeGreeting: '{name}, ați primit o invitație specială',
     heroEyebrow: 'Ne căsătorim',
     introduction: 'Două inimi, o singură poveste și o zi minunată pe care să o sărbătorim împreună.',
-    dateEyebrow: 'Rezervați data',
     dateMessage:
       'După toate capitolele pe care le-am scris împreună, acesta este cel pe care l-am așteptat cel mai mult — și nu ar fi complet fără voi.',
     ceremonyInterlude: 'Mai întâi, ne spunem „Da”',
@@ -219,7 +205,7 @@ export const wedding: WeddingConfig = {
 
   labels: {
     openInvitation: 'Deschide invitația',
-    openInvitationHint: 'Atinge sigiliul',
+    openInvitationHint: 'Atinge panglica',
     skipAnimation: 'Sari peste animație',
     scroll: 'Derulează',
     and: '&',

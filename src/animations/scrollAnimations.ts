@@ -5,7 +5,8 @@
  *   display type   focusReveal      sharpens into focus in place
  *   italic lines   inkReveal        written in from left to right
  *   detail blocks  inkReveal        uncovered top to bottom like fresh print
- *   photographs    parallax / settle / frameToFullBleed (scrubbed with scrolling)
+ *   ornaments      drawLines / drawSprig   hairlines and botanical lines draw themselves
+ *   photographs    parallax / frameToFullBleed (scrubbed with scrolling)
  *
  * Every effect is:
  *   • transform/opacity (plus a short-lived mask or blur on text) — cheap on phones,
@@ -79,6 +80,28 @@ export function frameToFullBleed(frame: Target, trigger: Target, { fromScale = 0
   );
 }
 
+/**
+ * A botanical line drawing draws itself: the stem first, then the leaves open along it.
+ * Expects the markup of `<OliveSprig variant="line">` (pathLength=1 strokes).
+ */
+export function drawSprig(selector: string, { start = 'clamp(top 88%)' } = {}) {
+  gsap.utils.toArray<HTMLElement>(selector).forEach((el) => {
+    gsap
+      .timeline({ scrollTrigger: { trigger: el, start, once: true } })
+      .fromTo(
+        el.querySelectorAll('[data-sprig-stroke]'),
+        { strokeDasharray: 1, strokeDashoffset: 1 },
+        { strokeDashoffset: 0, duration: 1.6, ease: 'power2.inOut' },
+      )
+      .fromTo(
+        el.querySelectorAll('[data-sprig-leaf]'),
+        { opacity: 0, scale: 0.35, transformOrigin: '0% 50%' },
+        { opacity: 1, scale: 1, duration: 1, ease: 'power2.out', stagger: 0.11 },
+        0.3,
+      );
+  });
+}
+
 /** Hairlines draw themselves as they enter. */
 export function drawLines(selector: string, { axis = 'y' as 'x' | 'y', start = 'clamp(top 85%)' } = {}) {
   gsap.utils.toArray<HTMLElement>(selector).forEach((line) => {
@@ -91,32 +114,6 @@ export function drawLines(selector: string, { axis = 'y' as 'x' | 'y', start = '
         duration: 1.6,
         ease: 'power2.inOut',
         scrollTrigger: { trigger: line, start, once: true },
-      },
-    );
-  });
-}
-
-/** Two elements drifting gently towards each other while scrolling ("two hearts, one story"). */
-export function converge(left: Target, right: Target, trigger: Target, distance = 5) {
-  const scrollTrigger = { trigger, start: 'top bottom', end: 'center center', scrub: 0.8 };
-  gsap.fromTo(left, { xPercent: -distance, yPercent: 6 }, { xPercent: 0, yPercent: -2, ease: 'none', scrollTrigger });
-  gsap.fromTo(right, { xPercent: distance, yPercent: 14 }, { xPercent: 0, yPercent: 4, ease: 'none', scrollTrigger });
-}
-
-/**
- * A photograph inside a fixed frame settles from a slight close-up to its natural
- * framing as it travels up the screen — a lens easing back, never a zoom.
- * Each image is driven by its own frame so they settle independently.
- */
-export function settle(selector: string, { from = 1.1, end = 'center 45%' } = {}) {
-  gsap.utils.toArray<HTMLElement>(selector).forEach((image) => {
-    gsap.fromTo(
-      image,
-      { scale: from },
-      {
-        scale: 1,
-        ease: 'none',
-        scrollTrigger: { trigger: image.parentElement, start: 'top bottom', end, scrub: 0.8 },
       },
     );
   });

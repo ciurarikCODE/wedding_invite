@@ -8,8 +8,8 @@ import { coupleNames, coupleTitle, weddingDate } from '../../lib/wedding';
 
 /**
  * The closing page: an arched sheet of ivory paper rises over the evening scene.
- * The wax seal returns — the invitation ends where it began — then one sentence,
- * one photograph, and the couple's signature.
+ * The couple's olive wax seal, one sentence, the closing photograph (the only couple
+ * photo after the first page), and the couple's signature.
  */
 export function FinalMessage() {
   const root = useRef<HTMLElement>(null);
@@ -28,7 +28,7 @@ export function FinalMessage() {
         scrollTrigger: { trigger: '[data-final-frame]', start: 'top bottom', end: 'bottom 60%', scrub: 0.8 },
       },
     );
-    // The seal is set down gently — a quiet echo of the envelope, not a bounce.
+    // The seal is set down gently, not with a bounce.
     gsap.from('[data-final-seal]', {
       opacity: 0,
       scale: 0.86,

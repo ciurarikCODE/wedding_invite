@@ -24,17 +24,6 @@ export const generatedImages: Record<string, GeneratedImage> = {
     ],
     "placeholder": "data:image/webp;base64,UklGRnwAAABXRUJQVlA4IHAAAABQBQCdASoUABsAPu1qr1CppaQiqAqpMB2JZwDDrBEluhBkoOffk8YO5ifq9WfhROLIqAAA/u6H4t6Kgd9Do1xmh9wEeRCfcwq3d3c4mqB9b5/V4HTN0oRdym2xDQ+SKB83LhfY3hTb6Y7KBtRqkcAA"
   },
-  "couple/bride": {
-    "width": 1366,
-    "height": 2048,
-    "widths": [
-      480,
-      828,
-      1200,
-      1366
-    ],
-    "placeholder": "data:image/webp;base64,UklGRogAAABXRUJQVlA4IHwAAABQBQCdASoUAB4APu1mrU+ppSQiMBgIATAdiWMAxyboganxgHrDtEKnN7w4D65mf7vgaSQA/vBu5DlF4+2TdUO9qY0T3IQwuiIZz2C+a8lQP16eb+YjzPVPSaDBn+GwRZ874+F7ZrBTzxNm59CY13s3TjB1TW4L9XqwDyAA"
-  },
   "couple/embrace": {
     "width": 1066,
     "height": 1600,
@@ -44,15 +33,6 @@ export const generatedImages: Record<string, GeneratedImage> = {
       1066
     ],
     "placeholder": "data:image/webp;base64,UklGRpAAAABXRUJQVlA4IIQAAAAwBQCdASoUAB4APu1mq1AppSOisBgIATAdiUAYVnHYo/tZBQIzW76wEUNhywcwd3H0AAD+65PkCJAFKa5vxu9FEte5k+WBP7KsEQPjcBp3slh/uiasVRLpQCP3ZNIkPZsSi3xEXZC2XW2OpvfHd7S9pWmdt9U829YP/XGeGiijwWxwAAA="
-  },
-  "couple/groom": {
-    "width": 711,
-    "height": 1066,
-    "widths": [
-      480,
-      711
-    ],
-    "placeholder": "data:image/webp;base64,UklGRn4AAABXRUJQVlA4IHIAAAAQBQCdASoUAB4APtVYo02oJaMiN+gBABqJZQDG9DIZyyMJ9gOKO00fVZhGHWXeiJ8AAP700W3hw50wuUQeQXlTAlJfwCGl+SL1IDrrL1wjxSvnQxK7UjpnLhcx1833XDnsp6hqUQtFVACShSS8BTDgAAA="
   },
   "couple/hero": {
     "width": 1366,
@@ -64,16 +44,6 @@ export const generatedImages: Record<string, GeneratedImage> = {
       1366
     ],
     "placeholder": "data:image/webp;base64,UklGRooAAABXRUJQVlA4IH4AAABQBQCdASoUAB4APt1apU2opSOiN/qoARAbiUAYmwPSZ8nqXbjyOqe5hYmbfRZEjRlvYAAA/BS+1y6xBvmRbtVpApFEyqVDD2iNOvXPLe4NAJ15+CSC3ToMgM5lq1KvEePDv2n88tEtoMInAFsWWSKmxp3mRtjnHw0N9VFwAAA="
-  },
-  "couple/together": {
-    "width": 1066,
-    "height": 1600,
-    "widths": [
-      480,
-      828,
-      1066
-    ],
-    "placeholder": "data:image/webp;base64,UklGRpQAAABXRUJQVlA4IIgAAACwBQCdASoUAB4APu1oqk8ppiOiMBgIATAdiUAYUAaLZk1225jO37B0rUoRtctVtyxZCEqyV5wA/uuTucmeBUD1UCyoM7yUdaKwU+BK7U8b4LVudPeedGcLAZxzwimVBw7PcfSe+nYpZUWcZFMq/zR61iOOpytS49IqPXrZ7HWGn9yEq381eAAA"
   },
   "restaurant/restaurant": {
     "width": 1024,

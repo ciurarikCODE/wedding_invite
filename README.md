@@ -2,7 +2,9 @@
 
 An interactive, cinematic digital wedding invitation: a static React site deployed to GitHub Pages.
 
-Guests open a link (usually from WhatsApp) and find a sealed ivory envelope. Tapping the wax seal cracks it, the flap turns open, the invitation card rises out, and its photograph grows into the full introduction. From there the page scrolls as one continuous story: names, date and countdown, the church, the reception, and a closing page sealed with the couple's monogram.
+Guests open a link (usually from WhatsApp) and find a folded ivory invitation tied with a champagne satin ribbon. The first tap unties the bow (the loops relax, the knot comes loose, the ribbon slides apart and falls away), the card opens like a book, and the couple's photograph inside grows into the first page: photo, names, date and a live countdown, with a quiet scroll indicator. From there the page scrolls as one continuous story: a short editorial page (words only), the church, the reception, and a closing page with the couple's monogram seal.
+
+Photographs of the couple appear only at the beginning (the invitation and the first page) and in the closing.
 
 ## Quick start
 
@@ -58,12 +60,12 @@ Photos are only resized and re-encoded. Colours and content are never altered. U
 
 | File | Used for |
 | --- | --- |
-| `photos/couple/hero.jpg` | Invitation card + introduction + link preview |
-| `photos/couple/together.jpg` | Arched photo beside the date |
-| `photos/couple/bride.jpg`, `groom.jpg` | "Two hearts, one story" portraits (optional) |
+| `photos/couple/hero.jpg` | Inside the ribbon-tied invitation + first page + link preview |
 | `photos/couple/embrace.jpg` | Closing page |
 | `photos/church/church.jpg` | Religious ceremony (**placeholder**) |
 | `photos/restaurant/restaurant.jpg` | Reception |
+
+Couple photographs appear only at the beginning (the invitation and the first page) and in the closing — keep it that way when adding photos.
 
 To use the real church photo, replace the placeholder file (keeping its name), run `npm run images`, and update the `alt` text in the config.
 
@@ -71,13 +73,13 @@ To use the real church photo, replace the placeholder file (keeping its name), r
 
 ## Personal links for each guest
 
-Add `?to=` to the link to greet guests by name on the envelope:
+Add `?to=` to the link to greet guests by name above the invitation:
 
 ```
 https://<user>.github.io/<repo>/?to=Maria%20%26%20Ion
 ```
 
-The envelope then reads "Dear Maria & Ion, you have received a special invitation". (`%20` is a space and `%26` is `&`.)
+The greeting then reads "Dear Maria & Ion, you have received a special invitation". (`%20` is a space and `%26` is `&`.)
 
 ## Deploying to GitHub Pages
 
@@ -98,25 +100,27 @@ scripts/optimize-images.mjs image pipeline (sharp)
 src/
   config/wedding.config.ts  ← every wedding detail
   animations/
-    envelope.ts             envelope choreography (GSAP timelines)
+    invitation.ts           ribbon opening choreography (one GSAP master timeline)
     scrollAnimations.ts     scroll-linked motion vocabulary
   components/
-    Envelope/               the 3D envelope scene
+    RibbonInvitation/       the opening: ribbon-tied card (3D halves) + SVG ribbon parts
+    OliveSprig/             SVG olive sprig (line drawing / filled)
+    ScrollHint/             animated scroll indicator on the first page
     WaxSeal/                SVG wax seal with the couple's initials
-    Countdown/              live countdown
+    Countdown/              live countdown (first page only)
     LocationSection/        cinematic venue scene + Google Maps button
     SectionTransition/      intertitles between scenes
     ResponsiveImage/        AVIF/WebP <picture> with blur placeholder
-  sections/                 Introduction, WeddingDate, Church, Reception, FinalMessage
-  styles/                   design tokens (Tailwind v4 @theme), envelope CSS
+  sections/                 Introduction, Story, Church, Reception, FinalMessage
+  styles/                   design tokens (Tailwind v4 @theme), invitation CSS
 ```
 
 ## Design notes
 
-- **Palette**, sampled from the photographs: ivory paper, champagne, the sand of the suit, antique gold for hairlines, and sage (the ribbons and foliage) for the wax seal and envelope liner.
+- **Palette**, sampled from the photographs: ivory paper, champagne, the sand of the suit, antique gold for hairlines, champagne satin for the ribbon, and sage (the foliage) for the olive sprig and the wax seal.
 - **Type**: Cormorant Garamond (light and italic) for display, and Jost in spaced capitals for details. Both are self-hosted and cover Romanian diacritics.
-- **Motion**: transform and opacity only, tied to natural scrolling. There is no scroll hijacking, pinning or snapping. The envelope can be skipped at any moment (tap, swipe, scroll, Esc or the Skip button). With *reduce motion* enabled, the envelope simply crossfades and scroll effects are off.
-- **Accessibility**: semantic sections and headings, real `<button>` and `<a>` elements, `<time>` and `<address>` markup, focus management after the envelope, and AA-contrast text colours.
+- **Motion**: transform and opacity only, tied to natural scrolling. There is no scroll hijacking, pinning or snapping. The opening can be skipped at any moment (tap, swipe, scroll, Esc or the Skip button). With *reduce motion* enabled, the invitation simply crossfades to the page and scroll effects are off.
+- **Accessibility**: semantic sections and headings, real `<button>` and `<a>` elements, `<time>` and `<address>` markup, focus management after the opening, and AA-contrast text colours.
 
 ## Credits
 

@@ -25,9 +25,8 @@ const capitalize = (text: string) => text.charAt(0).toLocaleUpperCase(wedding.lo
 export const weddingDate = {
   iso: wedding.date,
   weekday: capitalize(format({ weekday: 'long' })),
-  day: format({ day: 'numeric' }),
-  month: capitalize(format({ month: 'long' })),
-  year: format({ year: 'numeric' }),
+  /** e.g. "12 June 2027" */
+  medium: format({ day: 'numeric', month: 'long', year: 'numeric' }),
   /** e.g. "Saturday, 12 June 2027" */
   long: format({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
   /** e.g. "12 · 06 · 2027" */
