@@ -79,7 +79,7 @@ export interface WeddingConfig {
   reception: Venue;
   /**
    * Parents and godparents (nași), named on the second page, just before the church.
-   * One line per family or couple, e.g. "Maria și Ion Popescu".
+   * One line per couple, written exactly as it should appear ("&" is set in gold).
    */
   family: {
     parents: string[];
@@ -105,14 +105,14 @@ export interface WeddingConfig {
     introduction: string;
     /**
      * Second section: the blessing of the parents and the godparents, leading to the
-     * church. Their names (`family`) are written under `parents` and `godparents`.
+     * church. Their names (`family`) are written under `parents` and `godparents`; `vow`
+     * follows them, just before the church.
      */
     blessing: {
       parents: string;
       godparents: string;
       vow: string;
     };
-    ceremonyInterlude: string;
     receptionInterlude: string;
     closing: string;
     signOff: string;
@@ -191,7 +191,6 @@ export const wedding: WeddingConfig = {
   },
 
   family: {
-    // TODO: real names.
     parents: ['Maria & Liviu Carare', 'Florentina & Petronel Ciuraru'],
     godparents: ['Georgiana & Alexandru Mosneagu'],
   },
@@ -200,7 +199,8 @@ export const wedding: WeddingConfig = {
     hero: {
       src: 'couple/hero',
       alt: 'Mirii, față în față, își ating vârfurile nasurilor și zâmbesc; mireasa ține un buchet de flori albe',
-      position: '45% 12%',
+      // x: the couple's faces; y: keep the top of the photograph (little headroom above them).
+      position: '44% 0%',
     },
     closing: {
       src: 'couple/embrace',
@@ -217,9 +217,8 @@ export const wedding: WeddingConfig = {
     blessing: {
       parents: 'Cu binecuvântarea părinților noștri',
       godparents: 'și alături de nașii noștri',
-      vow: 'ne vom jura iubire veșnică în fața lui Dumnezeu.',
+      vow: 'Ne vom uni sufletele în Casa Domnului.',
     },
-    ceremonyInterlude: 'Mai întâi, ne spunem „Da”',
     receptionInterlude: 'Apoi, sărbătorim împreună',
     closing: 'Ne-ar bucura nespus să sărbătorim această zi specială alături de voi.',
     signOff: 'Cu drag',

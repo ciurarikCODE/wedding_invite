@@ -13,11 +13,14 @@
  *                      the bottom of its V-shaped mouth, then filling it — and slides out
  *                      over the opening, onto the open flap (the film plays on beneath:
  *                      the envelope no longer moves)                                 2.0 s
- *    ~10.0  lift       it rises from the table, turns towards the visitor and comes to
- *                      rest exactly where the first page's photograph is; meanwhile the
- *                      table gives way to the ivory paper of the page                1.9 s
- *    ~12.0  hand-over  it dissolves into the page's own photograph; the names and the
- *                      countdown follow                                              1.1 s
+ *    ~10.0  lift       it rises from the table, turns towards the visitor and grows —
+ *                      its proportions and framing unchanged — until it fills the
+ *                      screen, exactly as the first page's photograph; meanwhile the
+ *                      table gives way to the paper behind it                         2.0 s
+ *    ~12.0  hand-over  the print gives way to the page's photograph (the same image,
+ *                      size and crop: nothing changes on screen), which stays as the
+ *                      first page's background; its lower part gives way to the paper
+ *                      as the names, the date and the countdown appear over it      ~1.4 s
  *
  * CARD (fallback when the film cannot load or play): the whole opening is drawn —
  *
@@ -33,7 +36,7 @@
  *     ~3.5  reveal     the photograph comes fully into the light, then rests       ~1.1 s
  *     ~4.6  hand-over  the card's paper melts into the paper behind it; the printed
  *                      photograph's edges soften as it dissolves into the first page's
- *                      own photograph (0.97 → 1); the names and the countdown follow
+ *                      own, full-screen photograph (1.03 → 1); the names follow
  *                                                                                   2.2 s
  *
  * The paper background is never animated (the film's table only fades away from it).
@@ -272,15 +275,16 @@ function unfold(p: InvitationParts) {
  * Stage 5: the invitation gives way to the first page. First the card's paper — the
  * open halves, the margins, the caption, the shadow — melts into the paper behind it,
  * leaving the photograph as if printed there; then that photograph dissolves into the
- * page's own (the same image), which comes in with a barely perceptible scale.
- * A slow dissolve, not a zoom. The paper behind the scene is the page's own paper, so
- * removing it changes nothing.
+ * page's own (the same image, filling the screen), which settles with a barely
+ * perceptible scale. A slow dissolve, not a zoom. The paper behind the scene is the
+ * page's own paper, so removing it changes nothing.
  */
 function handOver(p: InvitationParts, photo: HTMLElement | null, onReveal: () => void) {
   const tl = gsap.timeline({ defaults: { ease: 'sine.inOut' } });
   const faces = [...p.flapLeft.children, ...p.flapRight.children];
 
   tl.to([...faces, p.insidePaper, p.caption, p.ground], { opacity: 0, duration: 1 }, 0)
+    .to(p.skip, { opacity: 0, duration: 0.5 }, 0.6)
     .to(p.backdrop, { opacity: 0, duration: 0.9 }, 0.15)
     // The photograph drifts the same way as the page's (forward, by a hair) while its
     // edges melt and it fades — so it blends into the page photograph, never sits on it as a box.
@@ -289,11 +293,10 @@ function handOver(p: InvitationParts, photo: HTMLElement | null, onReveal: () =>
     .to(p.photo, { opacity: 0, duration: 0.85 }, 0.5);
 
   if (photo) {
-    // Grow from the edge that touches the screen, so no gap ever opens there.
-    const wide = window.matchMedia('(min-width: 1024px)').matches;
+    // It settles from a hair larger, so its edges never come inside the screen.
     tl.fromTo(
       photo,
-      { opacity: 0, scale: 0.97, transformOrigin: wide ? '100% 0%' : '50% 0%' },
+      { opacity: 0, scale: 1.03, transformOrigin: '50% 50%' },
       { opacity: 1, scale: 1, duration: 1.5, clearProps: 'transform,transformOrigin' },
       0.7,
     );
@@ -307,7 +310,7 @@ function handOver(p: InvitationParts, photo: HTMLElement | null, onReveal: () =>
 const HOLD = 0.75;
 
 export interface OpeningCallbacks {
-  /** The first page's photo frame (it dissolves in during the hand-over). */
+  /** The first page's photograph (full screen): the invitation's photograph becomes it. */
   target: () => HTMLElement | null;
   /** The first page can appear (names, countdown) and becomes interactive. */
   onReveal: () => void;
@@ -333,8 +336,9 @@ export function openingTimeline(p: InvitationParts, cb: OpeningCallbacks) {
 const FILM_UNITS = { width: 1280, height: 720 };
 
 /**
- * Where the photograph comes to rest: on the first page's photo frame — its centre,
- * relative to the centre of the film (where the camera looks), and its size, in film units.
+ * Where the photograph comes to rest: on the first page's photograph, which fills the
+ * screen in a frame of the print's own proportions — its centre, relative to the centre
+ * of the film (where the camera looks), and its size, in film units.
  */
 function restingPlace(flight: HTMLElement, frame: HTMLElement) {
   const film = flight.getBoundingClientRect();
@@ -357,9 +361,10 @@ const CLEAR = 10;
  * The film ends with the envelope lying open and still. The couple's photograph, almost as
  * large as the envelope, rises inside it, seen only through its open mouth (the V between
  * its side folds), and slides out over the opening onto the open flap; then it rises from
- * the table, turns towards the visitor and comes to rest exactly on the first page's
- * photograph — slowly, along one smooth path. Meanwhile the table gives way to the ivory
- * paper of the page. Last, it dissolves into the page's own photograph.
+ * the table, turns towards the visitor and grows until it fills the screen, exactly as the
+ * first page's photograph — slowly, along one smooth path, its proportions and framing
+ * unchanged. Meanwhile the table gives way to the paper behind it. Last, the print gives
+ * way to the page's photograph, identical to it, which stays as the page's background.
  * `filmEnded`: the film reached its still end (otherwise it stopped early, and its last
  * frame is dissolved in first).
  */
@@ -386,14 +391,17 @@ export function afterFilmTimeline(
   const height = parseFloat(getComputedStyle(env.print).getPropertyValue('--h'));
   tl.to(env.print, { '--oy': OPENING_Y - CLEAR - height / 2, duration: OUT, ease: 'power1.inOut' }, OUT_AT);
 
-  // 2. Free of the envelope, it rises from the table, turns towards the visitor and settles
-  //    on the page's photograph — the same picture, size and framing; the room's light
-  //    leaves it on the way. (The place is measured as it starts.) The table gives way to
-  //    the paper around it.
+  // 2. Free of the envelope, it rises from the table, turns towards the visitor and grows
+  //    until it fills the screen, exactly over the page's photograph — the same picture,
+  //    proportions and framing all the way; the room's light leaves it on the way. (The
+  //    place is measured as it starts.) The table gives way to the paper around it.
+  //    From now on the page's photograph is painted, under the scene (whose paper still
+  //    covers the page), so it is ready the moment the print lands on it.
   const LIFT_AT = OUT_AT + OUT + 0.15;
-  const LIFT = 1.9;
+  const LIFT = 2;
   tl.set(env.print, { attr: { 'data-clip': 'free' } }, LIFT_AT);
   if (frame) {
+    tl.set(frame, { opacity: 1 }, LIFT_AT);
     let place: ReturnType<typeof restingPlace> | undefined;
     const rest = () => (place ??= restingPlace(env.flight, frame));
     tl.to(
@@ -424,13 +432,15 @@ export function afterFilmTimeline(
     LIGHT_AT,
   );
 
-  // 3. Hand-over: the page's photograph is exactly under it now. The scene's paper (the
-  //    page's own) goes; the photograph dissolves into the page's, whose lower edge melts
-  //    into the paper; the names and the countdown follow.
+  // 3. Hand-over: the print covers the screen, exactly over the page's photograph — the
+  //    same image, size and crop. The skip link has gone just before; the scene's paper
+  //    behind the print goes, then the print melts into the page's photograph (so not even
+  //    a fraction of a pixel's difference can show): nothing changes on screen. Then the
+  //    page appears around the photograph, which stays as its background.
   const LAND = LIFT_AT + LIFT;
-  if (frame) tl.set(frame, { opacity: 1 }, LAND);
   return tl
-    .to(p.backdrop, { opacity: 0, duration: 0.6 }, LAND)
-    .to(env.print, { opacity: 0, duration: 1 }, LAND + 0.1)
-    .call(cb.onReveal, undefined, LAND + 0.2);
+    .to(p.skip, { opacity: 0, duration: 0.5 }, LAND - 0.7)
+    .set(p.backdrop, { opacity: 0 }, LAND)
+    .to(env.print, { opacity: 0, duration: frame ? 0.4 : 0.8 }, LAND + 0.05)
+    .call(cb.onReveal, undefined, LAND + 0.45);
 }

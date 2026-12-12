@@ -705,8 +705,9 @@
    When the film ends, the envelope lies open and still. The couple's photograph, almost
    as large as the envelope, rises inside it: seen only through the envelope's open mouth —
    the V between its two side folds, closed below by the bottom flap — then out over its
-   edge, onto the open flap. From there it rises towards the visitor and settles on the
-   first page's photograph.
+   edge, onto the open flap. From there it rises towards the visitor and grows until it
+   fills the screen as the first page's photograph (whose frame has the same proportions:
+   index.css, `.intro-photo` — keep --w / --h in step with it).
    Everything is measured in the film's own units: 1280 × 720 across the film's frame,
    one unit = --u. The envelope was traced on the film's last frame: its corners (to which
    a camera was fitted: a 40° lens, perspective 1758.39 units, aimed at the frame's centre;
@@ -757,7 +758,7 @@
      --ox, --oy, --oz  … and its place in the envelope: at first its top edge at the
                        bottom of the V (so none of it shows), at last just past the opening
      --dim             the room's light on it (1) — gone once it reaches the page (0)
-   At the end it is exactly the first page's photo frame: no pose, same size. */
+   At the end it is exactly the first page's photograph: no pose, same size and crop. */
 .env-print {
   --w: 568;
   --h: 322;

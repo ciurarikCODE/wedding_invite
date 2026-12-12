@@ -152,20 +152,26 @@
   --ink-dir: to right;
 }
 
-/* ── Introduction photograph: dissolves into the paper ─────────────────────
-   A mask (not a colour overlay) so the photo fades into the real paper texture
-   of the page, with no seam. Phones: downwards into the names. Desktop: towards
-   the names on the left and softly at the foot of the screen. */
+/* ── Introduction photograph: the whole first page ────────────────────────
+   The invitation's photograph grows into it, so its frame has the print's proportions
+   (568 × 322 — invitation.css, `.env-print`) and covers the page like
+   `object-fit: cover`, placed by the photograph's focus (--fx, --fy, 0–1). The print
+   lands on it exactly, and the switch from one to the other cannot be seen.
+   Then its lower part gives way to the paper under the names (--veil 0 → 1, animated
+   once the page has appeared): a mask, not a colour overlay, so the photograph fades
+   into the real paper texture of the page and the next section continues with no seam. */
 
 .intro-media {
+  --veil: 0;
   --dissolve: linear-gradient(
     to bottom,
     #000 0%,
-    #000 52%,
-    rgb(0 0 0 / 0.82) 66%,
-    rgb(0 0 0 / 0.45) 80%,
-    rgb(0 0 0 / 0.14) 91%,
-    transparent 100%
+    #000 38%,
+    rgb(0 0 0 / calc(1 - 0.48 * var(--veil))) 49%,
+    rgb(0 0 0 / calc(1 - 0.68 * var(--veil))) 60%,
+    rgb(0 0 0 / calc(1 - 0.82 * var(--veil))) 76%,
+    rgb(0 0 0 / calc(1 - 0.94 * var(--veil))) 90%,
+    rgb(0 0 0 / calc(1 - var(--veil))) 100%
   );
   -webkit-mask-image: var(--dissolve);
   mask-image: var(--dissolve);
@@ -173,13 +179,31 @@
 
 @media (min-width: 1024px) {
   .intro-media {
-    --dissolve-side: linear-gradient(to right, transparent 0%, rgb(0 0 0 / 0.55) 16%, #000 34%);
-    --dissolve-foot: linear-gradient(to top, transparent 0%, #000 16%);
-    -webkit-mask-image: var(--dissolve-side), var(--dissolve-foot);
-    -webkit-mask-composite: source-in;
-    mask-image: var(--dissolve-side), var(--dissolve-foot);
-    mask-composite: intersect;
+    --dissolve: linear-gradient(
+      to bottom,
+      #000 0%,
+      #000 45%,
+      rgb(0 0 0 / calc(1 - 0.42 * var(--veil))) 55%,
+      rgb(0 0 0 / calc(1 - 0.66 * var(--veil))) 66%,
+      rgb(0 0 0 / calc(1 - 0.82 * var(--veil))) 80%,
+      rgb(0 0 0 / calc(1 - 0.94 * var(--veil))) 92%,
+      rgb(0 0 0 / calc(1 - var(--veil))) 100%
+    );
   }
+}
+
+.intro-photo-frame {
+  container-type: size;
+}
+
+.intro-photo {
+  --ratio: calc(568 / 322);
+  --frame-w: max(100cqw, 100cqh * var(--ratio));
+  position: absolute;
+  left: calc((100cqw - var(--frame-w)) * var(--fx, 0.5));
+  top: calc((100cqh - var(--frame-w) / var(--ratio)) * var(--fy, 0.5));
+  width: var(--frame-w);
+  aspect-ratio: 568 / 322;
 }
 
 /* ── Scroll indicator (first page) ────────────────────────────────────────

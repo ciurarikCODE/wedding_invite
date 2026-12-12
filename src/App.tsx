@@ -51,8 +51,8 @@ export default function App() {
           Photographs of the couple appear only on the first page and in the closing. */}
       <main className="paper" inert={!revealed}>
         <Introduction mediaRef={heroMediaRef} revealed={revealed} nextId={STORY_ID} />
+        {/* The second page ends with the vow that leads straight into the church. */}
         <Story id={STORY_ID} />
-        <SectionTransition text={wedding.messages.ceremonyInterlude} tone="light" />
         <Church />
         <SectionTransition text={wedding.messages.receptionInterlude} tone="dark" />
         <Reception />

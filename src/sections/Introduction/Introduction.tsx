@@ -1,4 +1,4 @@
-import { type RefObject, useRef } from 'react';
+import { type CSSProperties, type RefObject, useRef } from 'react';
 import { gsap, prefersReducedMotion, useGSAP } from '../../animations/gsap';
 import { useScrollMotion } from '../../animations/scrollAnimations';
 import { Countdown } from '../../components/Countdown/Countdown';
@@ -9,7 +9,7 @@ import { HERO_SIZES } from '../../lib/images';
 import { coupleNames, weddingDate } from '../../lib/wedding';
 
 interface IntroductionProps {
-  /** The photo frame — it dissolves in as the invitation gives way (see animations/invitation.ts). */
+  /** The photograph's frame — the invitation's photograph becomes it (see animations/invitation.ts). */
   mediaRef: RefObject<HTMLDivElement | null>;
   /** True once the invitation has handed over to the page. */
   revealed: boolean;
@@ -18,32 +18,39 @@ interface IntroductionProps {
 }
 
 /**
- * The first page: the couple's photograph, their names, the date and the countdown,
- * with a quiet scroll indicator at the foot.
- * Phones: the photograph fills the top of the screen and dissolves into the paper
- * where the names begin, so the text never sits on the couple.
- * Desktop: names on the left, the photograph on the right dissolving towards them.
+ * The first page: the couple's photograph fills it — the same print that came out of the
+ * envelope, grown to the size of the screen — and stays as its background. Once it is
+ * there, its lower part gives way to the paper (the photograph still shows through), and
+ * the names, the date and the countdown appear there, with a quiet scroll indicator at
+ * the foot; below, the page continues on the same sheet of paper.
+ * Phones and desktop alike: the couple's faces in the upper part, the text centred below.
  */
 export function Introduction({ mediaRef, revealed, nextId }: IntroductionProps) {
   const root = useRef<HTMLElement>(null);
+  const veil = useRef<HTMLDivElement>(null);
   const { images, messages, labels } = wedding;
+  // The photograph's frame covers the page the way `object-fit: cover` would, kept on the
+  // same point of the photograph as its own crop (`images.hero.position`).
+  const [focusX = 50, focusY = 50] = (images.hero.position ?? '').split(' ').map((v) => parseFloat(v));
+  const focus = { '--fx': focusX / 100, '--fy': focusY / 100 } as CSSProperties;
 
-  // Hand-over: the photograph is (almost) in place; the names, the date and the countdown
-  // arrive softly, one line after another, without competing with it.
+  // Hand-over: the photograph is in place. Its lower part slowly gives way to the paper
+  // while the names, the date and the countdown arrive, one line after another.
   useGSAP(
     () => {
       if (!revealed) return;
       const reduce = prefersReducedMotion();
+      gsap.to(veil.current, { '--veil': 1, duration: reduce ? 0.5 : 1.4, ease: 'sine.inOut' });
       gsap.fromTo(
         '[data-intro-item]',
-        { opacity: 0, y: reduce ? 0 : 14 },
+        { opacity: 0, y: reduce ? 0 : 12 },
         {
           opacity: 1,
           y: 0,
-          duration: reduce ? 0.5 : 1.5,
+          duration: reduce ? 0.5 : 1.1,
           ease: 'power2.out',
-          stagger: reduce ? 0 : 0.14,
-          delay: reduce ? 0 : 0.25,
+          stagger: reduce ? 0 : 0.12,
+          delay: reduce ? 0 : 0.2,
         },
       );
     },
@@ -72,72 +79,64 @@ export function Introduction({ mediaRef, revealed, nextId }: IntroductionProps) 
       ref={root}
       id="introduction"
       aria-labelledby="intro-title"
-      className="relative isolate flex min-h-svh flex-col overflow-hidden lg:grid lg:grid-cols-[minmax(0,1fr)_54vw]"
+      className="relative isolate flex min-h-svh flex-col justify-end overflow-hidden"
     >
-      {/* Photograph — takes whatever height the text leaves free. Hidden by a class (not an
-          inline style) so React never overrides the opacity GSAP gives it during the dissolve. */}
-      <div
-        ref={mediaRef}
-        className={`intro-media relative min-h-[40svh] flex-1 overflow-hidden lg:col-start-2 lg:row-start-1 lg:min-h-svh ${
-          revealed ? '' : 'opacity-0'
-        }`}
-      >
-        <div data-intro-photo className="absolute inset-0 will-change-transform">
-          <ResponsiveImage image={images.hero} sizes={HERO_SIZES} priority className="h-full w-full object-cover" />
+      {/* Photograph — the whole page. The outer layer holds the dissolve into the paper (it
+          stays put), the middle one drifts on scroll, the inner one is the photograph's
+          frame. That frame is hidden by a class (not an inline style) so React never
+          overrides the opacity GSAP gives it during the hand-over. */}
+      <div ref={veil} className="intro-media absolute inset-0 overflow-hidden">
+        <div data-intro-photo className="intro-photo-frame absolute inset-0 will-change-transform">
+          <div ref={mediaRef} className={`intro-photo ${revealed ? '' : 'opacity-0'}`} style={focus}>
+            <ResponsiveImage image={images.hero} sizes={HERO_SIZES} priority className="h-full w-full object-cover" />
+          </div>
         </div>
       </div>
 
-      {/* Names, date and countdown — on phones they rise into the photograph's dissolve. */}
+      {/* Names, date and countdown — below the couple, where the photograph gives way to the paper. */}
       <div
         data-intro-copy
-        className="relative z-10 -mt-[6svh] flex flex-col items-center px-6 pb-[max(0.25rem,env(safe-area-inset-bottom))] text-center lg:col-start-1 lg:row-start-1 lg:mt-0 lg:justify-center lg:py-24 lg:pr-10 lg:pl-[8vw] lg:text-left"
+        className="relative z-10 flex flex-col items-center px-6 pt-[46svh] pb-[max(0.25rem,env(safe-area-inset-bottom))] text-center lg:pt-[50svh] lg:pb-[max(0.5rem,1.5svh)]"
       >
-        <div className="flex flex-col items-center lg:items-start">
-          <p data-intro-item className="eyebrow text-gold-deep" style={{ opacity: 0 }}>
-            {messages.heroEyebrow}
-          </p>
+        <p data-intro-item className="eyebrow text-gold-deep" style={{ opacity: 0 }}>
+          {messages.heroEyebrow}
+        </p>
 
-          <h1
-            id="intro-title"
-            tabIndex={-1}
-            className="display mt-3 text-[clamp(3.1rem,min(16.5vw,11.5svh),9rem)] text-ink outline-none lg:mt-8 lg:text-[clamp(4rem,min(calc(8vw-0.75rem),15svh),8.5rem)]"
-          >
-            <span data-intro-item className="block" style={{ opacity: 0 }}>
-              {coupleNames[0]}
-            </span>
-            <span
-              data-intro-item
-              className="block font-serif text-[0.5em] leading-[1.15] font-light text-gold italic lg:pl-[1.4em]"
-              style={{ opacity: 0 }}
-            >
-              {labels.and}
-            </span>
-            <span data-intro-item className="block lg:pl-[0.7em]" style={{ opacity: 0 }}>
-              {coupleNames[1]}
-            </span>
-          </h1>
-
-          <p
+        <h1
+          id="intro-title"
+          tabIndex={-1}
+          className="display mt-3 text-[clamp(3.1rem,min(16.5vw,11.5svh),9rem)] text-ink outline-none lg:mt-5 lg:flex lg:items-baseline lg:justify-center lg:gap-[0.3em] lg:text-[clamp(3.6rem,min(6.2vw,11svh),7.25rem)]"
+        >
+          <span data-intro-item className="block" style={{ opacity: 0 }}>
+            {coupleNames[0]}
+          </span>
+          <span
             data-intro-item
-            className="eyebrow mt-[clamp(0.9rem,2.4svh,1.5rem)] flex items-center gap-4 text-ink-soft lg:mt-9"
+            className="block font-serif text-[0.5em] leading-[1.15] font-light text-gold italic"
             style={{ opacity: 0 }}
           >
-            <span>{weddingDate.weekday}</span>
-            <span aria-hidden="true" className="h-px w-8 bg-gold" />
-            <time dateTime={weddingDate.iso}>{weddingDate.medium}</time>
-          </p>
+            {labels.and}
+          </span>
+          <span data-intro-item className="block" style={{ opacity: 0 }}>
+            {coupleNames[1]}
+          </span>
+        </h1>
 
-          {/* The countdown takes the place the old "scroll" label had. */}
-          <div data-intro-item className="mt-[clamp(1rem,2.8svh,1.75rem)] lg:mt-10" style={{ opacity: 0 }}>
-            <Countdown />
-          </div>
-        </div>
-
-        <div
+        <p
           data-intro-item
-          className="mt-[clamp(0.5rem,1.8svh,1.25rem)] lg:absolute lg:bottom-[max(1.25rem,3.5svh)] lg:left-[calc(8vw-0.9rem)] lg:mt-0"
+          className="eyebrow mt-[clamp(0.9rem,2.4svh,1.5rem)] flex items-center gap-4 text-ink-soft lg:mt-6"
           style={{ opacity: 0 }}
         >
+          <span>{weddingDate.weekday}</span>
+          <span aria-hidden="true" className="h-px w-8 bg-gold" />
+          <time dateTime={weddingDate.iso}>{weddingDate.medium}</time>
+        </p>
+
+        <div data-intro-item className="mt-[clamp(1rem,2.8svh,1.75rem)] lg:mt-7" style={{ opacity: 0 }}>
+          <Countdown />
+        </div>
+
+        <div data-intro-item className="mt-[clamp(0.5rem,1.8svh,1.25rem)]" style={{ opacity: 0 }}>
           <ScrollHint targetId={nextId} label={labels.scroll} />
         </div>
       </div>

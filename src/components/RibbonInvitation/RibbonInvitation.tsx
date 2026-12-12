@@ -40,7 +40,7 @@ type OpeningState = 'idle' | 'opening' | 'completed';
 type OpeningMode = 'film' | 'card';
 
 interface RibbonInvitationProps {
-  /** The first page's photo frame — it dissolves in as the invitation gives way. */
+  /** The first page's photograph (full screen) — the invitation's photograph becomes it. */
   heroMediaRef: RefObject<HTMLElement | null>;
   /** The first page can appear (names, countdown) and becomes interactive. */
   onReveal: () => void;
@@ -94,8 +94,8 @@ function FilmEnd() {
  * Opening scene. By default it is a short film: an ivory envelope tied with champagne
  * satin, on a cream table. The first tap plays it once — the bow comes undone and the
  * envelope opens — then the couple's photograph comes out of it, through its V-shaped
- * mouth, rises from the table and settles on the first page's photograph, while the table
- * gives way to the ivory paper of the page.
+ * mouth, rises from the table and grows until it fills the screen as the first page's
+ * photograph, while the table gives way to the paper behind it.
  * If the film cannot be loaded, the drawn invitation (with its own ribbon) takes its place.
  */
 export function RibbonInvitation({ heroMediaRef, onReveal, onDone }: RibbonInvitationProps) {

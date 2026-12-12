@@ -1,8 +1,7 @@
 import { useRef } from 'react';
-import { drawLines, drawSprig, revealOnScroll, useScrollMotion } from '../../animations/scrollAnimations';
+import { drawLines, drawSprig, inkReveal, revealOnScroll, useScrollMotion } from '../../animations/scrollAnimations';
 import { OliveSprig } from '../../components/OliveSprig/OliveSprig';
 import { wedding } from '../../config/wedding.config';
-import { coupleTitle } from '../../lib/wedding';
 
 interface StoryProps {
   id: string;
@@ -11,10 +10,11 @@ interface StoryProps {
 /**
  * "Two hearts, one story" — the editorial page between the first page and the event
  * details. Words only (no photographs): an olive sprig drawn in fine line, the opening
- * line set large in italic, a gold ornament, then the blessing — with the parents and the
- * godparents, named, the couple will make their vows before God (the church follows) —
- * and the couple's signature.
- * Phones: one centred column. Desktop: a two-column spread around a vertical hairline.
+ * line set large in italic, a gold ornament, then the blessing: the parents and the
+ * godparents, named — the names stand out, the words around them stay quiet. Last, one
+ * italic line, written in as it comes into view, leads straight into the church.
+ * Phones: one centred column. Desktop: a two-column spread around a vertical hairline,
+ * with the last line centred under it.
  */
 export function Story({ id }: StoryProps) {
   const root = useRef<HTMLElement>(null);
@@ -26,6 +26,7 @@ export function Story({ id }: StoryProps) {
     drawLines('[data-line-x]', { axis: 'x' });
     drawSprig('[data-sprig]');
     revealOnScroll('[data-reveal]');
+    inkReveal('[data-ink]', { start: 'clamp(top 86%)', duration: 2.2 });
   });
 
   return (
@@ -33,7 +34,7 @@ export function Story({ id }: StoryProps) {
       ref={root}
       id={id}
       aria-labelledby={`${id}-title`}
-      className="relative px-6 pt-[clamp(1.5rem,5svh,3rem)] pb-2 lg:px-[8vw] lg:pt-32 lg:pb-12"
+      className="relative px-6 pt-[clamp(1.5rem,5svh,3rem)] pb-[clamp(3.5rem,9svh,5rem)] lg:px-[8vw] lg:pt-32 lg:pb-24"
     >
       <div className="mx-auto flex max-w-6xl flex-col items-center text-center lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center lg:gap-x-[clamp(3rem,6vw,6rem)]">
         {/* The opening line */}
@@ -60,35 +61,55 @@ export function Story({ id }: StoryProps) {
           <span data-line-x className="hairline-h w-14 lg:hidden" />
         </div>
 
-        {/* The blessing — parents and godparents, named — and the couple's signature */}
-        <div className="flex max-w-[31ch] flex-col items-center font-serif text-[1.3rem] leading-[1.6] text-pretty text-ink-soft lg:items-start lg:text-left lg:text-[1.45rem]">
-          <p data-reveal>{blessing.parents}</p>
+        {/* The blessing: the parents and the godparents, named */}
+        <div className="flex flex-col items-center lg:items-start lg:text-left">
+          <p data-reveal className="lede text-[1.15rem] text-ink-soft lg:text-[1.3rem]">
+            {blessing.parents}
+          </p>
           <FamilyNames names={family.parents} />
-          <p data-reveal className="mt-5">
+          <p data-reveal className="lede mt-9 text-[1.15rem] text-ink-soft lg:mt-10 lg:text-[1.3rem]">
             {blessing.godparents}
           </p>
           <FamilyNames names={family.godparents} />
-          <p data-reveal className="mt-5">
-            {blessing.vow}
-          </p>
-          <p data-reveal className="eyebrow mt-8 text-gold-deep">
-            {coupleTitle}
-          </p>
         </div>
       </div>
+
+      {/* The vow — the church follows */}
+      <p
+        data-ink="right"
+        className="lede mx-auto mt-14 max-w-[22ch] text-center text-[clamp(1.6rem,6.4vw,2.25rem)] text-balance text-ink lg:mt-24"
+      >
+        {blessing.vow}
+      </p>
     </section>
   );
 }
 
-/** The names of the parents or the godparents, one family per line, in the italic voice. */
+/**
+ * The names of the parents or the godparents, one couple per line, set like the couple's
+ * own names on the first page: upright, with a light gold italic "&".
+ */
 function FamilyNames({ names }: { names: string[] }) {
   return (
-    <p data-reveal className="lede mt-2 text-[1.5rem] leading-[1.4] text-balance text-ink lg:text-[1.7rem]">
-      {names.map((name) => (
-        <span key={name} className="block">
-          {name}
-        </span>
-      ))}
+    <p
+      data-reveal
+      // Sized so the longest line (~14 em) stays on one line, down to the narrowest phones.
+      className="mt-2.5 font-serif text-[min(1.9rem,calc((100vw-3rem)/14.2))] leading-[1.32] font-normal text-ink lg:text-[clamp(1.5rem,2.2vw,2rem)]"
+    >
+      {names.map((name) => {
+        const [first, ...rest] = name.split(' & ');
+        return (
+          <span key={name} className="block">
+            {rest.length ? (
+              <>
+                {first} <span className="font-light text-gold italic">&amp;</span> {rest.join(' & ')}
+              </>
+            ) : (
+              name
+            )}
+          </span>
+        );
+      })}
     </p>
   );
 }

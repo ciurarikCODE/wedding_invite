@@ -104,7 +104,7 @@ function invitationHead(): Plugin {
               as: 'image',
               type: 'image/avif',
               imagesrcset: heroSrcset,
-              imagesizes: '(min-width: 1024px) 54vw, 100vw',
+              imagesizes: '(max-aspect-ratio: 1764/1000) 176.4vh, 100vw', // = HERO_SIZES (src/lib/images.ts)
               fetchpriority: 'high',
             },
             injectTo: 'head',
