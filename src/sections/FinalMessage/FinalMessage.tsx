@@ -4,16 +4,17 @@ import { drawLines, focusReveal, revealOnScroll, useScrollMotion } from '../../a
 import { ResponsiveImage } from '../../components/ResponsiveImage/ResponsiveImage';
 import { WaxSeal } from '../../components/WaxSeal/WaxSeal';
 import { wedding } from '../../config/wedding.config';
-import { coupleNames, coupleTitle, weddingDate } from '../../lib/wedding';
+import { coupleNames, coupleTitle, rsvpDate, weddingDate } from '../../lib/wedding';
 
 /**
  * The closing page: an arched sheet of ivory paper rises over the evening scene.
  * The couple's olive wax seal, one sentence, the closing photograph (the only couple
- * photo after the first page), and the couple's signature.
+ * photo after the first page), the couple's signature and, last, the date to reply by.
  */
 export function FinalMessage() {
   const root = useRef<HTMLElement>(null);
   const { images, messages, labels } = wedding;
+  const [rsvpBefore, rsvpAfter = ''] = messages.rsvp.split('{date}');
 
   useScrollMotion(root, () => {
     revealOnScroll('[data-reveal]');
@@ -78,6 +79,15 @@ export function FinalMessage() {
         <span data-line aria-hidden="true" className="hairline-v mt-10 h-14 text-gold" />
         <p data-reveal className="eyebrow tabular mt-6 text-gold-deep">
           <time dateTime={weddingDate.iso}>{weddingDate.numeric}</time>
+        </p>
+
+        {/* The last line, as on a printed invitation: when to reply by. */}
+        <p data-reveal className="lede mt-12 max-w-[26ch] text-[1.3rem] text-balance text-ink-soft lg:text-[1.45rem]">
+          {rsvpBefore}
+          <time dateTime={rsvpDate.iso} className="whitespace-nowrap text-ink">
+            {rsvpDate.medium}
+          </time>
+          {rsvpAfter}
         </p>
       </div>
     </section>

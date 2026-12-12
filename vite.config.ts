@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type HtmlTagDescriptor, type Plugin } from 'vite';
@@ -25,6 +27,12 @@ function invitationHead(): Plugin {
   const title = `${couple} · ${date}`;
   const description = `${wedding.messages.envelopeIntro}. ${wedding.messages.introduction}`;
   const siteUrl = (process.env.SITE_URL ?? '').replace(/\/?$/, '/').replace(/^\/$/, './');
+  // Messenger, Facebook and WhatsApp keep a shared link's picture for weeks. The address
+  // carries a fingerprint of the file, so a new picture is fetched as soon as it changes.
+  const previewVersion = createHash('sha256')
+    .update(readFileSync(new URL('./public/og-image.jpg', import.meta.url)))
+    .digest('hex')
+    .slice(0, 10);
 
   const initials = `${names[0].charAt(0)}&amp;${names[1].charAt(0)}`;
   const favicon =
@@ -63,10 +71,11 @@ function invitationHead(): Plugin {
           meta('property', 'og:locale', wedding.locale.replace('-', '_')),
           meta('property', 'og:title', couple),
           meta('property', 'og:description', `${date} — ${wedding.messages.envelopeIntro}`),
-          meta('property', 'og:image', `${siteUrl}og-image.jpg`),
+          meta('property', 'og:image', `${siteUrl}og-image.jpg?v=${previewVersion}`),
+          meta('property', 'og:image:type', 'image/jpeg'),
           meta('property', 'og:image:width', '1200'),
           meta('property', 'og:image:height', '630'),
-          meta('property', 'og:image:alt', wedding.images.hero.alt),
+          meta('property', 'og:image:alt', wedding.images.linkPreviewAlt),
           meta('name', 'twitter:card', 'summary_large_image'),
           {
             tag: 'link',

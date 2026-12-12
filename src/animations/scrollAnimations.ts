@@ -4,12 +4,12 @@
  *   body text      revealOnScroll   gentle fade-up, lines one after another
  *   display type   focusReveal      sharpens into focus in place
  *   italic lines   inkReveal        written in from left to right
- *   detail blocks  inkReveal        uncovered top to bottom like fresh print
+ *   detail blocks  printReveal      set line by line, top to bottom, like fresh print
  *   ornaments      drawLines / drawSprig   hairlines and botanical lines draw themselves
  *   photographs    parallax / frameToFullBleed (scrubbed with scrolling)
  *
  * Every effect is:
- *   • transform/opacity (plus a short-lived mask or blur on text) — cheap on phones,
+ *   • transform/opacity (plus a short-lived mask or blur on small text) — cheap on phones,
  *   • tied to natural scrolling (no pinning, no hijacking, no snapping),
  *   • skipped entirely when the visitor prefers reduced motion,
  *   • non-blocking: content is always in the DOM and readable.
@@ -139,6 +139,45 @@ export function inkReveal(selector: string, { start = 'clamp(top 85%)', duration
         onComplete: () => gsap.set(el, { clearProps: '--ink' }),
       },
     );
+  });
+}
+
+/**
+ * Print: a detail block is printed from top to bottom. A line of "ink" runs down the
+ * block at an even pace (`sweep` seconds), and each line of the block (its children)
+ * darkens in and settles into place as the ink reaches it.
+ *
+ * Only opacity and transform change, and each line gets a layer of its own just for the
+ * reveal, so the phone only re-composes it. Not a moving mask (inkReveal): over the venue
+ * photographs that repaints the whole block, large type and its soft shadow included, on
+ * every frame, and scrolling stutters while it plays. (Without `will-change` a line moving
+ * by fractions of a pixel is also re-rasterised on every frame.)
+ */
+export function printReveal(selector: string, { start = 'clamp(top 88%)', y = 18, sweep = 1.4, duration = 1 } = {}) {
+  gsap.utils.toArray<HTMLElement>(selector).forEach((block) => {
+    const lines = gsap.utils.toArray<HTMLElement>(block.children);
+    if (!lines.length) return;
+    gsap.set(lines, { opacity: 0, y });
+    ScrollTrigger.create({
+      trigger: block,
+      start,
+      once: true,
+      onEnter: () => {
+        // Measured now, with the webfonts in: how far down the block each line begins.
+        const box = block.getBoundingClientRect();
+        const depth = (line: HTMLElement) => (line.getBoundingClientRect().top - box.top) / (box.height || 1);
+        gsap.set(lines, { willChange: 'transform, opacity' });
+        gsap.to(lines, {
+          opacity: 1,
+          y: 0,
+          duration,
+          ease: 'power1.out',
+          stagger: (_index: number, line: HTMLElement) => sweep * gsap.utils.clamp(0, 1, depth(line)),
+          // Back to plain text at rest: no layers kept alive, no leftover transforms.
+          onComplete: () => gsap.set(lines, { clearProps: 'willChange,transform,opacity' }),
+        });
+      },
+    });
   });
 }
 

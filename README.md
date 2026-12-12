@@ -57,13 +57,13 @@ Source photos live in **`photos/<folder>/<name>.jpg`**. Run:
 npm run images
 ```
 
-This creates responsive AVIF and WebP versions in `public/images/`, a typed manifest with sizes and blur placeholders (`src/config/images.generated.ts`), and `public/og-image.jpg`, the preview picture shown when the link is shared. Reference a photo in the config as `"<folder>/<name>"`, e.g. `"church/church"`.
+This creates responsive AVIF and WebP versions in `public/images/`, a typed manifest with sizes and blur placeholders (`src/config/images.generated.ts`), and `public/og-image.jpg`, the preview picture shown when the link is shared (the ribbon-tied envelope, made from the opening film's poster, so the photographs stay a surprise). Reference a photo in the config as `"<folder>/<name>"`, e.g. `"church/church"`.
 
 Photos are only resized and re-encoded. Colours and content are never altered. Use `position` (CSS `object-position`, e.g. `"50% 35%"`) to keep faces in frame when a photo is cropped.
 
 | File | Used for |
 | --- | --- |
-| `photos/couple/hero.jpg` | Inside the ribbon-tied invitation + first page + link preview |
+| `photos/couple/hero.jpg` | Inside the ribbon-tied invitation + first page |
 | `photos/couple/embrace.jpg` | Closing page |
 | `photos/church/church.jpg` | Religious ceremony (**placeholder**) |
 | `photos/restaurant/restaurant.jpg` | Reception |
@@ -79,7 +79,7 @@ To use the real church photo, replace the placeholder file (keeping its name), r
 | File | Used for |
 | --- | --- |
 | `public/video/champagne-ribbon-opening.mp4` | The film played by the first tap (16:9, 1024×576, 10 s, ~2.8 MB) |
-| `public/video/champagne-ribbon-opening-poster.webp` | Its first frame, shown until the film is ready |
+| `public/video/champagne-ribbon-opening-poster.webp` | Its first frame, shown until the film is ready; also the link preview (run `npm run images` after replacing it) |
 | `public/video/champagne-ribbon-opening-end.webp` | Its last frame, used only if the film stops early |
 
 The film is copied into the build as it is (no re-encoding).
@@ -113,7 +113,9 @@ The greeting then reads "Dear Maria & Ion, you have received a special invitatio
 2. In the repository: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 3. Every push to `main` now builds and publishes the site (see [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)). The address appears in the workflow run and under Settings → Pages.
 
-The site uses a relative base path, so it works at `https://<user>.github.io/<repo>/`, on a custom domain, or in any sub-folder. The workflow passes the final URL to the build so WhatsApp link previews show the photo.
+The site uses a relative base path, so it works at `https://<user>.github.io/<repo>/`, on a custom domain, or in any sub-folder. The workflow passes the final URL to the build so link previews (WhatsApp, Messenger, Facebook) show the envelope picture.
+
+Messenger and Facebook remember a link's preview for weeks, including a link that showed no picture the first time it was shared. To refresh it, open the [Sharing Debugger](https://developers.facebook.com/tools/debug/), paste the site's address and press **Scrape Again**. WhatsApp refreshes on its own after a while; a link with a new `?to=` is always read fresh.
 
 > The page contains `noindex`, so search engines won't list it. Anyone with the link can still open it, and GitHub Pages sites from free accounts require a public repository.
 

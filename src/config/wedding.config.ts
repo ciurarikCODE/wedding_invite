@@ -75,6 +75,8 @@ export interface WeddingConfig {
    * If omitted, the countdown runs to the start of the ceremony.
    */
   countdownTime?: string;
+  /** Guests are asked to confirm by this day ("YYYY-MM-DD"); see `messages.rsvp`. */
+  rsvpBy: string;
   ceremony: Venue;
   reception: Venue;
   /**
@@ -94,6 +96,11 @@ export interface WeddingConfig {
     hero: ImageRef;
     /** Closing photograph. */
     closing: ImageRef;
+    /**
+     * Describes the link-preview picture (public/og-image.jpg — the ribbon-tied envelope,
+     * made by `npm run images`) shown when the link is shared.
+     */
+    linkPreviewAlt: string;
   };
   messages: {
     /** Greeting above the ribbon-tied invitation. */
@@ -116,6 +123,8 @@ export interface WeddingConfig {
     receptionInterlude: string;
     closing: string;
     signOff: string;
+    /** The last line of the invitation — "{date}" is replaced by `rsvpBy`, e.g. "1 iulie 2027". */
+    rsvp: string;
     /** Replaces the countdown once it reaches zero. */
     countdownDone: string;
     /** Shown only if the browser has JavaScript disabled. */
@@ -153,6 +162,8 @@ export const wedding: WeddingConfig = {
   // line to count down to the start of the religious ceremony (ceremony.time) instead.
   countdownTime: '07:00',
 
+  rsvpBy: '2027-07-01',
+
   ceremony: {
     title: 'Cununia religioasă',
     name: 'Biserica Tăierea Capului Sfântului Ioan Botezătorul din Vaslui', // TODO: real church
@@ -162,7 +173,7 @@ export const wedding: WeddingConfig = {
       // TODO: exact coordinates of the church. On OpenStreetMap this pin falls on the public
       // finance office building on Ștefan cel Mare street; OSM places the church ~140 m
       // north-east (46.63359, 27.73133). Re-copy the pin from Google Maps to be sure.
-      coordinates: { lat: 46.63257083770557, lng: 27.73025655624618 },
+      coordinates: { lat: 46.633626, lng: 27.731357 },
     },
     image: {
       // TODO: placeholder photo (Unsplash) — replace photos/church/church.jpg and update `alt`.
@@ -204,6 +215,7 @@ export const wedding: WeddingConfig = {
       alt: 'Mirele o sărută pe frunte pe mireasă, care închide ochii',
       position: '50% 32%',
     },
+    linkPreviewAlt: 'Un plic alb, legat cu o fundă din satin de culoarea șampaniei',
   },
 
   messages: {
@@ -219,6 +231,7 @@ export const wedding: WeddingConfig = {
     receptionInterlude: 'Apoi, sărbătorim împreună',
     closing: 'Ne-ar bucura nespus să sărbătorim această zi specială alături de voi.',
     signOff: 'Cu drag',
+    rsvp: 'Așteptăm confirmarea prezenței până la {date}.',
     countdownDone: 'Astăzi este ziua cea mare',
     noScript: 'Vă rugăm să activați JavaScript pentru a deschide invitația.',
   },

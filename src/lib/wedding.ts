@@ -33,6 +33,17 @@ export const weddingDate = {
   numeric: wedding.date.split('-').reverse().join(' · '),
 };
 
+/** The reply-by date, e.g. "1 July 2027" ("1 iulie 2027"). */
+export const rsvpDate = {
+  iso: wedding.rsvpBy,
+  medium: new Intl.DateTimeFormat(wedding.locale, {
+    timeZone: 'UTC',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(new Date(`${wedding.rsvpBy}T12:00:00Z`)),
+};
+
 /** The instant the countdown reaches zero: `countdownTime` (or the ceremony time) on the wedding day, local time. */
 export const countdownTarget = new Date(
   `${wedding.date}T${wedding.countdownTime ?? wedding.ceremony.time}:00${wedding.utcOffset}`,

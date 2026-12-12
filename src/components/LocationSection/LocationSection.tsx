@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { frameToFullBleed, inkReveal, parallax, useScrollMotion } from '../../animations/scrollAnimations';
+import { frameToFullBleed, parallax, printReveal, useScrollMotion } from '../../animations/scrollAnimations';
 import type { Venue } from '../../config/wedding.config';
 import { googleMapsUrl } from '../../lib/maps';
 import { venueDateTime } from '../../lib/wedding';
@@ -37,7 +37,7 @@ export function LocationSection({ id, venue, matte, align = 'center', overlapBel
   useScrollMotion(root, () => {
     frameToFullBleed('[data-frame]', root.current, { fromScale: matte === 'light' ? 0.84 : 0.92 });
     parallax('[data-photo]', root.current, { from: -7, to: 7 });
-    inkReveal('[data-ink]', { start: 'clamp(top 88%)', duration: 2.4, y: 18 });
+    printReveal('[data-print]', { start: 'clamp(top 88%)' });
   });
 
   return (
@@ -83,7 +83,7 @@ export function LocationSection({ id, venue, matte, align = 'center', overlapBel
         } ${start ? 'lg:px-[8vw]' : ''}`}
       >
         <div
-          data-ink="down"
+          data-print
           className={`mx-auto flex w-full max-w-3xl flex-col items-center py-2 text-center ${
             start ? 'lg:mx-0 lg:max-w-xl lg:items-start lg:text-left' : ''
           }`}
