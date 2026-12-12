@@ -11,12 +11,15 @@ interface StoryProps {
 /**
  * "Two hearts, one story" — the editorial page between the first page and the event
  * details. Words only (no photographs): an olive sprig drawn in fine line, the opening
- * line set large in italic, a gold ornament, then the couple's own words and signature.
+ * line set large in italic, a gold ornament, then the blessing — with the parents and the
+ * godparents, named, the couple will make their vows before God (the church follows) —
+ * and the couple's signature.
  * Phones: one centred column. Desktop: a two-column spread around a vertical hairline.
  */
 export function Story({ id }: StoryProps) {
   const root = useRef<HTMLElement>(null);
-  const { messages } = wedding;
+  const { messages, family } = wedding;
+  const { blessing } = messages;
 
   useScrollMotion(root, () => {
     drawLines('[data-line]');
@@ -57,13 +60,16 @@ export function Story({ id }: StoryProps) {
           <span data-line-x className="hairline-h w-14 lg:hidden" />
         </div>
 
-        {/* The couple's words and signature */}
-        <div className="flex flex-col items-center lg:items-start lg:text-left">
-          <p
-            data-reveal
-            className="max-w-[31ch] font-serif text-[1.3rem] leading-[1.6] text-pretty text-ink-soft lg:text-[1.45rem]"
-          >
-            {messages.dateMessage}
+        {/* The blessing — parents and godparents, named — and the couple's signature */}
+        <div className="flex max-w-[31ch] flex-col items-center font-serif text-[1.3rem] leading-[1.6] text-pretty text-ink-soft lg:items-start lg:text-left lg:text-[1.45rem]">
+          <p data-reveal>{blessing.parents}</p>
+          <FamilyNames names={family.parents} />
+          <p data-reveal className="mt-5">
+            {blessing.godparents}
+          </p>
+          <FamilyNames names={family.godparents} />
+          <p data-reveal className="mt-5">
+            {blessing.vow}
           </p>
           <p data-reveal className="eyebrow mt-8 text-gold-deep">
             {coupleTitle}
@@ -71,5 +77,18 @@ export function Story({ id }: StoryProps) {
         </div>
       </div>
     </section>
+  );
+}
+
+/** The names of the parents or the godparents, one family per line, in the italic voice. */
+function FamilyNames({ names }: { names: string[] }) {
+  return (
+    <p data-reveal className="lede mt-2 text-[1.5rem] leading-[1.4] text-balance text-ink lg:text-[1.7rem]">
+      {names.map((name) => (
+        <span key={name} className="block">
+          {name}
+        </span>
+      ))}
+    </p>
   );
 }

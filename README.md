@@ -2,7 +2,7 @@
 
 An interactive, cinematic digital wedding invitation: a static React site deployed to GitHub Pages.
 
-Guests open a link (usually from WhatsApp) and find an ivory envelope tied with a champagne satin ribbon, lying on a dark table. The first tap plays a short film once: the bow comes undone and the ribbon settles on the envelope. Then the same envelope opens: its flap lifts, and the couple's photograph slides out of it, rises from the table and settles where the first page's photograph is, while the table gives way to the ivory paper of the page. The photograph dissolves into the first page: photo, names, date and a live countdown, with a quiet scroll indicator. From there the page scrolls as one continuous story: a short editorial page (words only), the church, the reception, and a closing page with the couple's monogram seal.
+Guests open a link (usually from WhatsApp) and find an ivory envelope tied with a champagne satin ribbon, lying on a cream table. The first tap plays a short film once: the bow comes undone, the ribbon slides away and the envelope opens. Then the couple's photograph comes out of it: it rises inside the envelope, seen through its V-shaped mouth, and slides out over the opening onto the open flap. It then rises from the table and settles where the first page's photograph is, while the table gives way to the ivory paper of the page. The photograph dissolves into the first page: photo, names, date and a live countdown, with a quiet scroll indicator. From there the page scrolls as one continuous story: a short editorial page (words only, naming the parents and the godparents), the church, the reception, and a closing page with the couple's monogram seal.
 
 If the film cannot load, the drawn invitation is used instead: an ivory card tied with its own ribbon, which unties (the knot relaxes, one loop and then the other is drawn back into it, the ends ease apart and the ribbon falls away in one piece) before the card opens like a book and its photograph dissolves into the first page.
 
@@ -29,6 +29,7 @@ Every detail lives in **[`src/config/wedding.config.ts`](src/config/wedding.conf
 | Wedding date, time zone offset | `date`, `utcOffset` |
 | Church: name, time, address, map pin, note | `ceremony` |
 | Restaurant: name, time, address, map pin, parking | `reception` |
+| Parents and godparents (named before the church) | `family` |
 | Photographs and their crop focus | `images`, `ceremony.image`, `reception.image` |
 | All texts (intro, closing, interludes…) | `messages` |
 | Interface labels (Days, Hours, Open invitation…) | `labels` |
@@ -77,16 +78,23 @@ To use the real church photo, replace the placeholder file (keeping its name), r
 
 | File | Used for |
 | --- | --- |
-| `public/video/champagne-ribbon-opening.mp4` | The film played by the first tap (16:9, 1024×576, 5 s, ~1.4 MB) |
+| `public/video/champagne-ribbon-opening.mp4` | The film played by the first tap (16:9, 1024×576, 10 s, ~2.8 MB) |
 | `public/video/champagne-ribbon-opening-poster.webp` | Its first frame, shown until the film is ready |
 | `public/video/champagne-ribbon-opening-end.webp` | Its last frame, used only if the film stops early |
-| `public/video/envelope-*.webp` | The envelope's flap and the paper under it, cut from the last frame (~28 KB) |
 
-The film is copied into the build as it is (no re-encoding). The original in `photos/` is not used by the site.
+The film is copied into the build as it is (no re-encoding).
 
-After the film, the envelope opens in 3D. Over the film's last frame lies the same flap, cut from that frame and seen through a CSS camera fitted to the film's perspective, so the switch cannot be seen. The flap turns on its hinge and the photograph slides out, rises and settles on the first page's photograph (`afterFilmTimeline` in `src/animations/invitation.ts`, the `.env-*` styles in `src/styles/invitation.css`). The flap textures, the last frame and the camera numbers come from `scripts/film-envelope.mjs`, run once on a PNG of the film's last frame at its own size.
+The film unties the bow and opens the envelope by itself. Its last ~2 seconds show the envelope lying open and still. At ~7.9 s (the `tail` passed to `playFilmOnce` in `RibbonInvitation.tsx`), the couple's photograph comes out of it while the film plays on beneath. The photograph lies in the envelope's plane, seen through a CSS camera fitted to the film's perspective. It is visible only through the envelope's open mouth (the V between its side folds, `data-clip="mouth"`), slides out over the opening onto the open flap, then rises and settles on the first page's photograph (`afterFilmTimeline` in `src/animations/invitation.ts`, and the "photograph comes out of the envelope" section of `src/styles/invitation.css`).
 
-To replace it, keep both file names and use a 16:9 H.264 MP4 whose first frame is still, with the bow intact. Save it with "fast start" so it can play while it downloads (`ffmpeg -i in.mp4 -c copy -movflags +faststart champagne-ribbon-opening.mp4`). Then regenerate the poster from its first frame (`ffmpeg -i champagne-ribbon-opening.mp4 -frames:v 1 -quality 84 champagne-ribbon-opening-poster.webp`). The colours of the table around the film are set in `src/styles/invitation.css` (`--table-top`, `--table-bottom` and `.inv-film::after`). They are sampled from this film's edges and must be re-sampled for a different one. A different film also needs the envelope redone: trace the envelope's corners, its flap and the ribbon near it on the new last frame (the outlines at the top of `scripts/film-envelope.mjs`), run `node scripts/film-envelope.mjs last-frame.png` (for example with `ffmpeg -sseof -0.1 -i champagne-ribbon-opening.mp4 -update 1 -frames:v 1 last-frame.png`), and copy the camera numbers it prints into the "envelope opens" section of `invitation.css`.
+To replace the film:
+
+1. Keep the three file names and use a 16:9 H.264 MP4 whose first frame is still, with the bow intact.
+2. Save it with "fast start" so it can play while it downloads: `ffmpeg -i in.mp4 -c copy -movflags +faststart champagne-ribbon-opening.mp4`.
+3. Regenerate the poster from its first frame: `ffmpeg -i champagne-ribbon-opening.mp4 -frames:v 1 -quality 84 champagne-ribbon-opening-poster.webp`.
+4. Regenerate the end frame from its last frame: `ffmpeg -sseof -0.1 -i champagne-ribbon-opening.mp4 -update 1 -frames:v 1 -quality 84 champagne-ribbon-opening-end.webp`.
+5. Re-sample the colours of the table around the film from the new film's edges. They are in `.inv-film::before` and `.inv-film::after` in `src/styles/invitation.css`, plus `TABLE_EDGE` in `invitation.ts` for the scrollbar gutter.
+6. Re-measure the envelope (its corners, the camera, the mouth) and update the numbers documented at the top of that CSS section.
+7. Update the moment the photograph starts (`tail`).
 
 ## Personal links for each guest
 
@@ -113,16 +121,15 @@ The site uses a relative base path, so it works at `https://<user>.github.io/<re
 ```
 photos/                     source photographs (processed by `npm run images`)
 public/images/              optimised photos, paper texture
-public/video/               the opening film, its first and last frames, the envelope's textures
+public/video/               the opening film, its first and last frames
 scripts/optimize-images.mjs image pipeline (sharp)
-scripts/film-envelope.mjs   the film's envelope in 3D: camera fit + textures (run once per film)
 src/
   config/wedding.config.ts  ← every wedding detail
   animations/
-    invitation.ts           opening choreography (GSAP): the envelope after the film, or fully drawn
+    invitation.ts           opening choreography (GSAP): the photograph out of the filmed envelope, or fully drawn
     scrollAnimations.ts     scroll-linked motion vocabulary
   components/
-    RibbonInvitation/       the opening: film (film.ts) + its envelope in 3D; card + SVG ribbon (fallback)
+    RibbonInvitation/       the opening: film (film.ts) + the photograph coming out of it; card + SVG ribbon (fallback)
     OliveSprig/             SVG olive sprig (line drawing / filled)
     ScrollHint/             animated scroll indicator on the first page
     WaxSeal/                SVG wax seal with the couple's initials

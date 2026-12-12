@@ -35,15 +35,15 @@ export const generatedImages: Record<string, GeneratedImage> = {
     "placeholder": "data:image/webp;base64,UklGRpAAAABXRUJQVlA4IIQAAAAwBQCdASoUAB4APu1mq1AppSOisBgIATAdiUAYVnHYo/tZBQIzW76wEUNhywcwd3H0AAD+65PkCJAFKa5vxu9FEte5k+WBP7KsEQPjcBp3slh/uiasVRLpQCP3ZNIkPZsSi3xEXZC2XW2OpvfHd7S9pWmdt9U829YP/XGeGiijwWxwAAA="
   },
   "couple/hero": {
-    "width": 1366,
-    "height": 2048,
+    "width": 1600,
+    "height": 1066,
     "widths": [
       480,
       828,
       1200,
-      1366
+      1600
     ],
-    "placeholder": "data:image/webp;base64,UklGRooAAABXRUJQVlA4IH4AAABQBQCdASoUAB4APt1apU2opSOiN/qoARAbiUAYmwPSZ8nqXbjyOqe5hYmbfRZEjRlvYAAA/BS+1y6xBvmRbtVpApFEyqVDD2iNOvXPLe4NAJ15+CSC3ToMgM5lq1KvEePDv2n88tEtoMInAFsWWSKmxp3mRtjnHw0N9VFwAAA="
+    "placeholder": "data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAACwAwCdASoUAA0APu1iqk2ppaQiMAgBMB2JYwCsACFoSc6OsiD3QAD875Df0FDPITh/n2MKT0NNu7l2PAJe3V9e3QefomECQIl3cYpKwgAAAA=="
   },
   "restaurant/restaurant": {
     "width": 1024,

@@ -83,42 +83,19 @@ function Half({ side }: { side: 'left' | 'right' }) {
 }
 
 /**
- * The envelope of the film, continued in 3D after its last frame (see invitation.css,
- * "The envelope opens"): its flap — the filmed one, outside and inside — over the paper it
- * covers, and the film's last frame itself, in case the film stops before reaching it.
+ * The film's last frame — the envelope lying open — in case the film stops before
+ * reaching it (the photograph then comes out of this still).
  */
-function FilmEnvelope() {
-  return (
-    <>
-      <span className="inv-film-video env-film-end" data-inv="filmEnd" />
-      <span className="env-cam" data-inv="envelope">
-        <span className="env-plane">
-          <span className="env-tex env-under" />
-          <span className="env-tex env-under env-under--margin" data-inv="under" />
-          <span className="env-hinge-shade" data-inv="hingeShade" />
-          <span className="env-tex env-flap" data-inv="flap">
-            <span className="env-face env-face--out">
-              <span className="env-paper" />
-              <span className="env-shade" data-inv="flapShade" />
-            </span>
-            <span className="env-face env-face--in">
-              <span className="env-paper" />
-              <span className="env-crease" />
-              <span className="env-shade" data-inv="flapInsideShade" />
-            </span>
-          </span>
-        </span>
-      </span>
-    </>
-  );
+function FilmEnd() {
+  return <span className="inv-film-video inv-film-end" data-inv="filmEnd" />;
 }
 
 /**
  * Opening scene. By default it is a short film: an ivory envelope tied with champagne
- * satin, on a dark table. The first tap plays it once — the bow comes undone — then the
- * same envelope opens: its flap lifts, the couple's photograph slides out, rises from the
- * table and settles on the first page's photograph, while the table gives way to the
- * ivory paper of the page.
+ * satin, on a cream table. The first tap plays it once — the bow comes undone and the
+ * envelope opens — then the couple's photograph comes out of it, through its V-shaped
+ * mouth, rises from the table and settles on the first page's photograph, while the table
+ * gives way to the ivory paper of the page.
  * If the film cannot be loaded, the drawn invitation (with its own ribbon) takes its place.
  */
 export function RibbonInvitation({ heroMediaRef, onReveal, onDone }: RibbonInvitationProps) {
@@ -225,7 +202,7 @@ export function RibbonInvitation({ heroMediaRef, onReveal, onDone }: RibbonInvit
 
     if (modeRef.current === 'film' && video) {
       // The film plays once, started right here — inside the tap — so no browser blocks it.
-      // When it ends (or if it cannot go on) the envelope opens.
+      // Once the envelope lies open (or if the film cannot go on) the photograph comes out.
       context.add(() => {
         master.current = settle(getInvitationParts(sceneRef.current!));
       });
@@ -241,8 +218,9 @@ export function RibbonInvitation({ heroMediaRef, onReveal, onDone }: RibbonInvit
             } else leave();
           });
         },
-        // The envelope continues from the film's very last frame.
-        { tail: 0 },
+        // The film's last ~2 s are the open envelope lying still (only the grain moves): the
+        // photograph starts coming out at ~7.9 s while the film plays on beneath it.
+        { tail: 2.1 },
       );
       return;
     }
@@ -362,7 +340,7 @@ export function RibbonInvitation({ heroMediaRef, onReveal, onDone }: RibbonInvit
                     if (stateRef.current === 'idle') switchToDrawnInvitation();
                   }}
                 />
-                <FilmEnvelope />
+                <FilmEnd />
               </span>
             )}
             {mode === 'film' && (
@@ -374,7 +352,6 @@ export function RibbonInvitation({ heroMediaRef, onReveal, onDone }: RibbonInvit
                     <span className="env-print-photo">
                       <ResponsiveImage image={images.hero} sizes={HERO_SIZES} priority alt="" />
                     </span>
-                    <span className="env-print-date">{weddingDate.numeric}</span>
                   </span>
                 </span>
               </span>

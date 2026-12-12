@@ -20,7 +20,7 @@ const OUT_DIR = path.join(ROOT, 'public', 'images');
 const MANIFEST = path.join(ROOT, 'src', 'config', 'images.generated.ts');
 const OG_IMAGE = path.join(ROOT, 'public', 'og-image.jpg');
 /** Which photo becomes the link-preview image, and where its subject sits (0–1). */
-const OG_SOURCE = { key: 'couple/hero', focusY: 0.41 };
+const OG_SOURCE = { key: 'couple/hero', focusY: 0.36 };
 
 const WIDTHS = [480, 828, 1200, 1600, 2000];
 const ENCODERS = {

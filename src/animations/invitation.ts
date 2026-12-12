@@ -5,19 +5,19 @@
  * the paper never moves on its own, the ribbon stays one continuous piece of satin,
  * and the photograph is discovered inside the card rather than thrown at the screen.
  *
- * FILM (the default): the opening scene is a short film — an envelope on a dark table,
- * tied with champagne satin. The tap plays it once (see RibbonInvitation / film.ts), and
- * the same envelope then opens, continued in 3D from the film's last frame:
- *     0.0   film       the bow comes undone and the ribbon falls onto the envelope  ~5.0 s
- *     ~5.3  flap       the envelope's flap lifts on its hinge and opens onto the table 1.3 s
- *     ~6.5  print      the couple's photograph slides out of the envelope, onto the
- *                      open flap                                                    1.4 s
- *     ~8.0  lift       it rises from the table, turns towards the visitor and comes
- *                      to rest exactly where the first page's photograph is (as in the
- *                      first version of the invitation); meanwhile the table gives way
- *                      to the ivory paper of the page                               2.1 s
- *    ~10.1  hand-over  the print dissolves into the page's own photograph; the names
- *                      and the countdown follow                                     1.1 s
+ * FILM (the default): the opening scene is a short film — an ivory envelope tied with
+ * champagne satin, on a cream table, filmed almost from above. The tap plays it once (see
+ * RibbonInvitation / film.ts); the film itself unties the bow and opens the envelope:
+ *     0.0   film       the bow comes undone, the ribbon slides away, the flap opens  ~7.9 s
+ *     ~7.9  out        the couple's photograph rises inside the envelope — seen first at
+ *                      the bottom of its V-shaped mouth, then filling it — and slides out
+ *                      over the opening, onto the open flap (the film plays on beneath:
+ *                      the envelope no longer moves)                                 2.0 s
+ *    ~10.0  lift       it rises from the table, turns towards the visitor and comes to
+ *                      rest exactly where the first page's photograph is; meanwhile the
+ *                      table gives way to the ivory paper of the page                1.9 s
+ *    ~12.0  hand-over  it dissolves into the page's own photograph; the names and the
+ *                      countdown follow                                              1.1 s
  *
  * CARD (fallback when the film cannot load or play): the whole opening is drawn —
  *
@@ -37,8 +37,8 @@
  *                                                                                   2.2 s
  *
  * The paper background is never animated (the film's table only fades away from it).
- * Only transforms and opacity are tweened (and the skip link's colour) — plus, for the
- * photograph lifted out of the envelope, its size and margin (see invitation.css, `.env-print`).
+ * Only transforms and opacity are tweened — plus the photograph's size as it leaves the
+ * envelope (see invitation.css, `.env-print`) and the scrollbar gutter's colour.
  * The visitor can skip at any time.
  */
 import { gsap } from './gsap';
@@ -71,18 +71,8 @@ const PART_NAMES = [
   'skip',
 ] as const;
 
-/** The envelope that continues the film (only while the scene opens with the film). */
-const ENVELOPE_PART_NAMES = [
-  'filmEnd',
-  'envelope',
-  'under',
-  'hingeShade',
-  'flap',
-  'flapShade',
-  'flapInsideShade',
-  'flight',
-  'print',
-] as const;
+/** What follows the film (only while the scene opens with the film). */
+const ENVELOPE_PART_NAMES = ['filmEnd', 'flight', 'print'] as const;
 
 type PartName = (typeof PART_NAMES)[number];
 export type EnvelopeParts = Record<(typeof ENVELOPE_PART_NAMES)[number], HTMLElement>;
@@ -90,7 +80,7 @@ export type InvitationParts = Record<PartName, HTMLElement> & {
   scene: HTMLElement;
   /** The opening film's frame — only while the scene opens with the film. */
   film: HTMLElement | null;
-  /** The film's envelope, in 3D, and the photograph inside it — with the film only. */
+  /** The film's last frame and the photograph inside the envelope — with the film only. */
   envelope: EnvelopeParts | null;
 };
 
@@ -118,13 +108,13 @@ export function getInvitationParts(scene: HTMLElement): InvitationParts {
 /**
  * Screens with a classic scrollbar keep its gutter while the page is held still for the
  * opening (so nothing shifts when it is released). The scene cannot paint there: the
- * gutter shows only the page's background colour. So while the film's dark table is on
+ * gutter shows only the page's background colour. So while the film's table is on
  * screen, that colour is the table's (the middle tone of the scene's right edge), and it
  * fades with the table. It is set on <html> as its background colour, which nothing
  * inherits — a custom property there would restyle the whole page on every frame.
  */
 const pageRoot = () => document.documentElement;
-const TABLE_EDGE = '#4b3f31';
+const TABLE_EDGE = '#beb7a3';
 /** The page's own background colour (index.html). */
 const PAGE_BACKGROUND = '#efe7d9';
 
@@ -134,19 +124,18 @@ export function fadeTableGutter(vars: gsap.TweenVars) {
 }
 
 /**
- * With the film, the 3D envelope and the photograph wait for their turn over it at this
- * opacity — invisible (half of one colour level), but not 0: at 0 the browser would not
- * paint them at all, and painting them for the first time (textures, photograph) stalls
- * the screen for ~150 ms just as they are needed. The photograph is painted whole while
- * it waits; it is only tucked into the envelope (clipped) when its turn comes.
+ * With the film, the photograph waits for its turn over it at this opacity — invisible
+ * (half of one colour level), but not 0: at 0 the browser would not paint it at all, and
+ * painting it for the first time stalls the screen for ~150 ms just as it is needed. It is
+ * painted whole while it waits; it is only tucked into the envelope (clipped) when its
+ * turn comes.
  */
 const UNSEEN = 0.002;
 
-/** Resting pose of the bow and the card. With the film, the envelope and the photograph wait, unseen. */
+/** Resting pose of the bow and the card. With the film, the photograph waits, unseen. */
 export function setupInvitation(p: InvitationParts) {
   if (p.envelope) {
-    gsap.set([p.envelope.envelope, p.envelope.flight], { opacity: UNSEEN });
-    gsap.set(p.envelope.print, { '--hidden': 0 });
+    gsap.set(p.envelope.flight, { opacity: UNSEEN });
     gsap.set(pageRoot(), { backgroundColor: TABLE_EDGE });
   }
   gsap.set([p.flapLeft, p.flapRight], { rotationY: 0 });
@@ -340,7 +329,7 @@ export function openingTimeline(p: InvitationParts, cb: OpeningCallbacks) {
     .add(handOver(p, cb.target(), cb.onReveal), openAt + 1.85 + HOLD);
 }
 
-/** The film's frame in its own units (see invitation.css, "The envelope opens"). */
+/** The film's frame in its own units (see invitation.css, "The photograph comes out"). */
 const FILM_UNITS = { width: 1280, height: 720 };
 
 /**
@@ -359,20 +348,19 @@ function restingPlace(flight: HTMLElement, frame: HTMLElement) {
   };
 }
 
-/** How far past the envelope's edge the photograph is drawn out (film units). */
-const DRAWN_CLEAR = 12;
+/** The envelope's opening, in its own plane (invitation.css), and how far the photograph clears it. */
+const OPENING_Y = -179.11;
+const CLEAR = 10;
 
 /**
- * FILM: everything after the film — the same envelope opens, and the photograph comes out.
- * The film ends on a still frame; the 3D envelope (invitation.css) is that frame, so it
- * takes the film's place unseen. Its flap lifts on its hinge and opens onto the table;
- * the couple's photograph slides out of the envelope, over the open flap; then it rises
- * from the table, turns towards the visitor and comes to rest exactly on the first page's
- * photograph, as in the first version of the invitation — slowly, along one smooth path.
- * Meanwhile the table gives way to the ivory paper of the page (a dark table and a light
- * page can only be crossed through their mid-tones, so the eye is given the photograph
- * to follow). Last, the print dissolves into the page's own photograph.
- * `filmEnded`: the film reached its last frame (otherwise it stopped early, and that last
+ * FILM: everything after the film — the photograph comes out of the envelope.
+ * The film ends with the envelope lying open and still. The couple's photograph, almost as
+ * large as the envelope, rises inside it, seen only through its open mouth (the V between
+ * its side folds), and slides out over the opening onto the open flap; then it rises from
+ * the table, turns towards the visitor and comes to rest exactly on the first page's
+ * photograph — slowly, along one smooth path. Meanwhile the table gives way to the ivory
+ * paper of the page. Last, it dissolves into the page's own photograph.
+ * `filmEnded`: the film reached its still end (otherwise it stopped early, and its last
  * frame is dissolved in first).
  */
 export function afterFilmTimeline(
@@ -385,43 +373,26 @@ export function afterFilmTimeline(
   const tl = gsap.timeline({ onComplete: cb.onComplete, defaults: { ease: 'sine.inOut' } });
   const frame = cb.target();
 
-  // 0. The 3D envelope (and the photograph, tucked inside it) takes the film's place.
+  // 0. The photograph takes its place deep in the envelope, unseen: none of it is in the V yet.
   const at = filmEnded ? 0 : 0.8;
   if (!filmEnded) tl.to(env.filmEnd, { opacity: 1, duration: at }, 0);
-  tl.set([env.envelope, env.flight], { opacity: 1 }, at).set(env.print, { '--hidden': 100 }, at);
+  tl.set(env.print, { attr: { 'data-clip': 'mouth' } }, at).set(env.flight, { opacity: 1 }, at);
 
-  // 1. The flap lifts on its hinge and opens onto the table. Its shadow on the envelope goes
-  //    with it, and its own outside darkens as it turns from the light; turned over, its
-  //    inside lands in the light, casting a soft shadow along the hinge.
-  const FLAP_AT = at + 0.3;
-  const FLAP = 1.3;
-  const half = FLAP / 2;
-  tl.to(env.flap, { rotationX: 179.7, duration: FLAP, ease: 'power2.inOut' }, FLAP_AT)
-    .to(env.under, { opacity: 1, duration: half, ease: 'sine.out' }, FLAP_AT)
-    .to(env.flapShade, { opacity: 0.22, duration: half, ease: 'sine.in' }, FLAP_AT)
-    .fromTo(env.flapInsideShade, { opacity: 0.22 }, { opacity: 0, duration: half, ease: 'sine.out' }, FLAP_AT + half)
-    .to(env.hingeShade, { opacity: 1, duration: half, ease: 'sine.in' }, FLAP_AT)
-    .to(env.hingeShade, { opacity: 0.45, duration: half, ease: 'sine.out' }, FLAP_AT + half);
+  // 1. It rises inside the envelope — its top edge appears at the bottom of the V and it
+  //    fills the V as it comes up — then slides out over the opening, onto the open flap,
+  //    until it is clear of the envelope.
+  const OUT_AT = at + 0.1;
+  const OUT = 2;
+  const height = parseFloat(getComputedStyle(env.print).getPropertyValue('--h'));
+  tl.to(env.print, { '--oy': OPENING_Y - CLEAR - height / 2, duration: OUT, ease: 'power1.inOut' }, OUT_AT);
 
-  // 2. The photograph slides out of the envelope, over the open flap, until it is clear of
-  //    it. (`--hidden`, the part still inside, follows the same ease, so they stay in step.)
-  const SLIDE_AT = FLAP_AT + FLAP - 0.15;
-  const SLIDE = 1.4;
-  const css = getComputedStyle(env.print);
-  const height = parseFloat(css.getPropertyValue('--h'));
-  const inside = parseFloat(css.getPropertyValue('--oy'));
-  tl.to(
-    env.print,
-    { '--oy': inside - height - DRAWN_CLEAR, '--hidden': (-DRAWN_CLEAR / height) * 100, duration: SLIDE, ease: 'power2.inOut' },
-    SLIDE_AT,
-  );
-
-  // 3. It rises from the table, turns towards the visitor and settles on the page's
-  //    photograph — the same picture, size and framing; its paper margin and the table's
-  //    dim light leave it on the way. (The place is measured as it starts.) The table gives
-  //    way to the paper around it; the skip link, light on the dark table, darkens with it.
-  const LIFT_AT = SLIDE_AT + SLIDE + 0.15;
-  const LIFT = 2.1;
+  // 2. Free of the envelope, it rises from the table, turns towards the visitor and settles
+  //    on the page's photograph — the same picture, size and framing; the room's light
+  //    leaves it on the way. (The place is measured as it starts.) The table gives way to
+  //    the paper around it.
+  const LIFT_AT = OUT_AT + OUT + 0.15;
+  const LIFT = 1.9;
+  tl.set(env.print, { attr: { 'data-clip': 'free' } }, LIFT_AT);
   if (frame) {
     let place: ReturnType<typeof restingPlace> | undefined;
     const rest = () => (place ??= restingPlace(env.flight, frame));
@@ -439,7 +410,6 @@ export function afterFilmTimeline(
         '--ox': 0,
         '--oy': 0,
         '--oz': 0,
-        '--pad': 0,
         '--dim': 0,
         duration: LIFT,
         ease: 'power2.inOut',
@@ -447,15 +417,16 @@ export function afterFilmTimeline(
       LIFT_AT,
     );
   }
-  const LIGHT_AT = LIFT_AT + 0.4;
-  const LIGHT = 1.4;
-  tl.to(film, { opacity: 0, duration: LIGHT }, LIGHT_AT)
-    .add(fadeTableGutter({ duration: LIGHT, ease: 'sine.inOut' }), LIGHT_AT)
-    .to(p.skip, { color: '#5c5248' /* --color-ink-soft */, duration: LIGHT }, LIGHT_AT);
+  const LIGHT_AT = LIFT_AT + 0.3;
+  const LIGHT = 1.3;
+  tl.to(film, { opacity: 0, duration: LIGHT }, LIGHT_AT).add(
+    fadeTableGutter({ duration: LIGHT, ease: 'sine.inOut' }),
+    LIGHT_AT,
+  );
 
-  // 4. Hand-over: the page's photograph is exactly under the print now. The scene's paper
-  //    (the page's own) goes; the print dissolves into the page's photograph, whose lower
-  //    edge melts into the paper; the names and the countdown follow.
+  // 3. Hand-over: the page's photograph is exactly under it now. The scene's paper (the
+  //    page's own) goes; the photograph dissolves into the page's, whose lower edge melts
+  //    into the paper; the names and the countdown follow.
   const LAND = LIFT_AT + LIFT;
   if (frame) tl.set(frame, { opacity: 1 }, LAND);
   return tl

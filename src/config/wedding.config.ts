@@ -78,6 +78,14 @@ export interface WeddingConfig {
   ceremony: Venue;
   reception: Venue;
   /**
+   * Parents and godparents (nași), named on the second page, just before the church.
+   * One line per family or couple, e.g. "Maria și Ion Popescu".
+   */
+  family: {
+    parents: string[];
+    godparents: string[];
+  };
+  /**
    * Photographs of the couple appear only at the very beginning (inside the
    * ribbon-tied invitation, then the first page) and at the very end.
    */
@@ -95,8 +103,15 @@ export interface WeddingConfig {
     heroEyebrow: string;
     /** Opening line of the second section. */
     introduction: string;
-    /** Second paragraph of the second section. */
-    dateMessage: string;
+    /**
+     * Second section: the blessing of the parents and the godparents, leading to the
+     * church. Their names (`family`) are written under `parents` and `godparents`.
+     */
+    blessing: {
+      parents: string;
+      godparents: string;
+      vow: string;
+    };
     ceremonyInterlude: string;
     receptionInterlude: string;
     closing: string;
@@ -175,11 +190,17 @@ export const wedding: WeddingConfig = {
     details: ['Locația dispune de parcare gratuită.'],
   },
 
+  family: {
+    // TODO: real names.
+    parents: ['Maria & Liviu Carare', 'Florentina & Petronel Ciuraru'],
+    godparents: ['Georgiana & Alexandru Mosneagu'],
+  },
+
   images: {
     hero: {
       src: 'couple/hero',
-      alt: 'Mirii se plimbă braț la braț pe o pajiște însorită, zâmbindu-și unul altuia',
-      position: '50% 40%',
+      alt: 'Mirii, față în față, își ating vârfurile nasurilor și zâmbesc; mireasa ține un buchet de flori albe',
+      position: '45% 12%',
     },
     closing: {
       src: 'couple/embrace',
@@ -193,8 +214,11 @@ export const wedding: WeddingConfig = {
     envelopeGreeting: '{name}, ați primit o invitație specială',
     heroEyebrow: 'Ne căsătorim',
     introduction: 'Două inimi, o singură poveste și o zi minunată pe care să o sărbătorim împreună.',
-    dateMessage:
-      'După toate capitolele pe care le-am scris împreună, acesta este cel pe care l-am așteptat cel mai mult — și nu ar fi complet fără voi.',
+    blessing: {
+      parents: 'Cu binecuvântarea părinților noștri',
+      godparents: 'și alături de nașii noștri',
+      vow: 'ne vom jura iubire veșnică în fața lui Dumnezeu.',
+    },
     ceremonyInterlude: 'Mai întâi, ne spunem „Da”',
     receptionInterlude: 'Apoi, sărbătorim împreună',
     closing: 'Ne-ar bucura nespus să sărbătorim această zi specială alături de voi.',
