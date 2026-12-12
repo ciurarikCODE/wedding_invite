@@ -559,23 +559,6 @@
   color: var(--color-ink-soft);
 }
 
-.inv-skip {
-  position: absolute;
-  right: max(1rem, env(safe-area-inset-right));
-  bottom: max(1rem, env(safe-area-inset-bottom));
-  z-index: 3;
-  padding: 0.75rem 1rem;
-  color: var(--color-ink-soft);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.4s ease;
-}
-
-.inv-scene[data-state="opening"] .inv-skip {
-  opacity: 0.8;
-  pointer-events: auto;
-}
-
 /* ── Opening film (default mode) ────────────────────────────────────────────
    The film is a complete scene — an ivory envelope tied with champagne satin, on a
    light cream table, filmed almost from above. The bow comes undone, the ribbon slides

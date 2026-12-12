@@ -124,7 +124,6 @@ export interface WeddingConfig {
   labels: {
     openInvitation: string;
     openInvitationHint: string;
-    skipAnimation: string;
     /** Screen-reader name of the animated scroll indicator (not shown on screen). */
     scroll: string;
     and: string;
@@ -171,7 +170,6 @@ export const wedding: WeddingConfig = {
       alt: 'Razele soarelui pătrund prin ferestrele arcuite ale bisericii, peste un candelabru auriu',
       position: '50% 38%',
     },
-    details: ['Vă rugăm să ajungeți cu 15 minute mai devreme.'],
   },
 
   reception: {
@@ -187,7 +185,6 @@ export const wedding: WeddingConfig = {
       alt: 'Salonul restaurantului: un candelabru mare de cristal sub tavanul drapat și mese rotunde cu flori albe și lumânări',
       position: '50% 30%',
     },
-    details: ['Locația dispune de parcare gratuită.'],
   },
 
   family: {
@@ -229,7 +226,6 @@ export const wedding: WeddingConfig = {
   labels: {
     openInvitation: 'Deschide invitația',
     openInvitationHint: 'Atinge panglica',
-    skipAnimation: 'Sari peste animație',
     scroll: 'Derulează',
     and: '&',
     days: 'Zile',

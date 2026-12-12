@@ -40,11 +40,12 @@ function Digits({ value }: { value: number }) {
 }
 
 /** Numerals and separators share one size so the separators can be measured in em. */
-const NUMERAL_SIZE = 'text-[clamp(1.9rem,8.4vw,2.6rem)] lg:text-[2.85rem]';
+const NUMERAL_SIZE = 'text-[1.3rem] lg:text-[1.45rem]';
 
 /**
- * Compact live countdown for the first page — engraved numerals, no boxes. It is the
- * only countdown on the page; the logic lives in `useCountdown` (one timer, cleared on unmount).
+ * A small live countdown under the date on the first page — a little touch, not the
+ * headline (the date is): engraved numerals, no boxes. It is the only countdown on the
+ * page; the logic lives in `useCountdown` (one timer, cleared on unmount).
  */
 export function Countdown() {
   const { days, hours, minutes, seconds, done, now } = useCountdown(countdownTarget);
@@ -53,7 +54,7 @@ export function Countdown() {
   if (done) {
     // "Today is the big day" stops being true when the day is over.
     if (now >= weddingDayEnd.getTime()) return null;
-    return <p className="lede text-[clamp(1.5rem,5.5vw,2.1rem)] text-ink">{messages.countdownDone}</p>;
+    return <p className="lede text-[1.25rem] text-ink-soft lg:text-[1.4rem]">{messages.countdownDone}</p>;
   }
 
   const units = [
@@ -68,24 +69,19 @@ export function Countdown() {
       role="timer"
       aria-live="off"
       aria-label={`${days} ${labels.days}, ${hours} ${labels.hours}, ${minutes} ${labels.minutes} — ${coupleTitle}`}
-      className="flex items-start justify-center lg:justify-start"
+      className="flex items-start justify-center"
     >
       {units.map((unit, i) => (
         <Fragment key={unit.label}>
           {i > 0 && (
-            // A short gold hairline beside the numerals only — no boxes, no full-height rules.
-            <span
-              aria-hidden="true"
-              className={`${NUMERAL_SIZE} mx-[clamp(0.6rem,3.4vw,1.15rem)] mt-[0.18em] h-[0.66em] w-px bg-gold/45`}
-            />
+            // A tiny gold dot between the units — no boxes, no rules.
+            <span aria-hidden="true" className={`${NUMERAL_SIZE} mx-[0.55em] mt-[0.5em] size-[3px] rounded-full bg-gold/60`} />
           )}
-          <div className="flex min-w-[2.9rem] flex-col items-center">
-            <span className={`display tabular ${NUMERAL_SIZE} text-ink`}>
+          <div className="flex min-w-[1.9rem] flex-col items-center">
+            <span className={`display tabular ${NUMERAL_SIZE} text-ink-soft`}>
               <Digits value={unit.value} />
             </span>
-            <span className="eyebrow mt-1.5 text-[0.55rem] tracking-[0.26em] text-ink-soft sm:text-[0.6rem]">
-              {unit.label}
-            </span>
+            <span className="eyebrow mt-0.5 text-[0.5rem] tracking-[0.22em] text-ink-soft/80">{unit.label}</span>
           </div>
         </Fragment>
       ))}

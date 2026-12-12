@@ -96,7 +96,7 @@ export function Introduction({ mediaRef, revealed, nextId }: IntroductionProps) 
       {/* Names, date and countdown — below the couple, where the photograph gives way to the paper. */}
       <div
         data-intro-copy
-        className="relative z-10 flex flex-col items-center px-6 pt-[46svh] pb-[max(0.25rem,env(safe-area-inset-bottom))] text-center lg:pt-[50svh] lg:pb-[max(0.5rem,1.5svh)]"
+        className="relative z-10 flex flex-col items-center px-6 pt-[44svh] pb-[max(0.25rem,env(safe-area-inset-bottom))] text-center short:pt-[42svh] lg:pt-[50svh] lg:pb-[max(0.5rem,1.5svh)]"
       >
         <p data-intro-item className="eyebrow text-gold-deep" style={{ opacity: 0 }}>
           {messages.heroEyebrow}
@@ -122,21 +122,30 @@ export function Introduction({ mediaRef, revealed, nextId }: IntroductionProps) 
           </span>
         </h1>
 
+        {/* The date is the headline under the names; the countdown below it is only a small touch. */}
         <p
           data-intro-item
-          className="eyebrow mt-[clamp(0.9rem,2.4svh,1.5rem)] flex items-center gap-4 text-ink-soft lg:mt-6"
+          className="mt-[clamp(1rem,2.6svh,1.6rem)] flex flex-col items-center short:mt-3 lg:mt-7"
           style={{ opacity: 0 }}
         >
-          <span>{weddingDate.weekday}</span>
-          <span aria-hidden="true" className="h-px w-8 bg-gold" />
-          <time dateTime={weddingDate.iso}>{weddingDate.medium}</time>
+          <span className="eyebrow flex items-center gap-3 text-gold-deep">
+            <span aria-hidden="true" className="h-px w-7 bg-gold/70" />
+            {weddingDate.weekday}
+            <span aria-hidden="true" className="h-px w-7 bg-gold/70" />
+          </span>
+          <time
+            dateTime={weddingDate.iso}
+            className="display mt-1 text-[clamp(2rem,min(9.6vw,6.2svh),2.75rem)] text-ink lg:mt-1.5 lg:text-[clamp(2.4rem,min(3.2vw,6.4svh),3.25rem)]"
+          >
+            {weddingDate.medium}
+          </time>
         </p>
 
-        <div data-intro-item className="mt-[clamp(1rem,2.8svh,1.75rem)] lg:mt-7" style={{ opacity: 0 }}>
+        <div data-intro-item className="mt-[clamp(0.9rem,2.4svh,1.5rem)] short:mt-3 lg:mt-6" style={{ opacity: 0 }}>
           <Countdown />
         </div>
 
-        <div data-intro-item className="mt-[clamp(0.5rem,1.8svh,1.25rem)]" style={{ opacity: 0 }}>
+        <div data-intro-item className="mt-[clamp(0.5rem,1.8svh,1.25rem)] short:mt-1" style={{ opacity: 0 }}>
           <ScrollHint targetId={nextId} label={labels.scroll} />
         </div>
       </div>

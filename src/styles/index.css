@@ -4,6 +4,10 @@
 @import "@fontsource-variable/jost";
 @import "./invitation.css";
 
+/* Short screens (small phones such as 360×640 or an iPhone SE): the first page tightens
+   its spacing there so the names, the date, the countdown and the scroll cue still fit. */
+@custom-variant short (@media (max-height: 700px));
+
 /* ─────────────────────────────────────────────────────────────────────────────
    Design tokens — "Luxury Editorial Wedding"
    Palette sampled from the couple's photographs: warm ivory paper, champagne,

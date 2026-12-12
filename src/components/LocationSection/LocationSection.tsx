@@ -126,7 +126,7 @@ export function LocationSection({ id, venue, matte, align = 'center', overlapBel
             </p>
           ))}
 
-          <div className="mt-10">
+          <div className="mt-8">
             <MapsButton href={googleMapsUrl(venue)} venueName={venue.name} />
           </div>
         </div>

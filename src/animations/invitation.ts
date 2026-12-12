@@ -44,7 +44,7 @@
  * The paper background is never animated (the film's table only fades away from it).
  * Only transforms and opacity are tweened — plus the photograph's size as it leaves the
  * envelope (see invitation.css, `.env-print`) and the scrollbar gutter's colour.
- * The visitor can skip at any time.
+ * The visitor can skip at any time: a tap on the screen, a swipe or scroll, or Esc.
  */
 import { gsap } from './gsap';
 
@@ -73,7 +73,6 @@ const PART_NAMES = [
   'loopLeft',
   'loopRight',
   'knot',
-  'skip',
 ] as const;
 
 /** The photograph in the film's envelope (only while the scene opens with the film). */
@@ -286,7 +285,6 @@ function handOver(p: InvitationParts, photo: HTMLElement | null, onReveal: () =>
   const faces = [...p.flapLeft.children, ...p.flapRight.children];
 
   tl.to([...faces, p.insidePaper, p.caption, p.ground], { opacity: 0, duration: 1 }, 0)
-    .to(p.skip, { opacity: 0, duration: 0.5 }, 0.6)
     .to(p.backdrop, { opacity: 0, duration: 0.9 }, 0.15)
     // The photograph drifts the same way as the page's (forward, by a hair) while its
     // edges melt and it fades — so it blends into the page photograph, never sits on it as a box.
@@ -467,13 +465,12 @@ export function afterFilmTimeline(
   );
 
   // 3. Hand-over: the print covers the screen, exactly over the page's photograph — the
-  //    same image, size and crop. The skip link has gone just before; the scene's paper
-  //    behind the print goes, then the print melts into the page's photograph (so not even
-  //    a fraction of a pixel's difference can show): nothing changes on screen. Then the
-  //    page appears around the photograph, which stays as its background.
+  //    same image, size and crop. The scene's paper behind the print goes, then the print
+  //    melts into the page's photograph (so not even a fraction of a pixel's difference can
+  //    show): nothing changes on screen. Then the page appears around the photograph, which
+  //    stays as its background.
   const LAND = LIFT_AT + LIFT;
   return tl
-    .to(p.skip, { opacity: 0, duration: 0.5 }, LAND - 0.7)
     .set(p.backdrop, { opacity: 0 }, LAND)
     .to(env.print, { opacity: 0, duration: frame ? 0.4 : 0.8 }, LAND + 0.05)
     .call(cb.onReveal, undefined, LAND + 0.45);

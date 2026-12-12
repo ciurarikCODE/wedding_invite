@@ -438,16 +438,6 @@ export function RibbonInvitation({ heroMediaRef, onReveal, onDone }: RibbonInvit
           </span>
         </button>
       </div>
-
-      <button
-        type="button"
-        className="inv-skip eyebrow"
-        data-inv="skip"
-        onClick={leave}
-        tabIndex={state === 'opening' ? 0 : -1}
-      >
-        {labels.skipAnimation}
-      </button>
     </div>
   );
 }
