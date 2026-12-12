@@ -1,8 +1,8 @@
 /* ─────────────────────────────────────────────────────────────────────────────
    RIBBON-TIED INVITATION
    By default the scene opens with a short film (.inv-film: an envelope on a cream
-   table whose champagne bow comes undone, then opens); then the couple's photograph
-   comes out of it (.env-*, at the end of this file). If the film cannot load, the
+   table whose champagne bow comes undone, then opens); the couple's photograph is in
+   it, then comes out of it (.env-*, at the end of this file). If the film cannot load, the
    drawn card below is shown instead, tied with its own drawn ribbon (data-mode="card").
    A folded ivory card (two halves meeting at the centre, like a book seen from
    the front) tied with a champagne satin ribbon, lying on still ivory paper.
@@ -579,7 +579,7 @@
 /* ── Opening film (default mode) ────────────────────────────────────────────
    The film is a complete scene — an ivory envelope tied with champagne satin, on a
    light cream table, filmed almost from above. The bow comes undone, the ribbon slides
-   away and the flap opens; then the couple's photograph comes out of the envelope (below).
+   away and the flap opens, the couple's photograph inside, which then comes out (below).
    The film is shown 16:9, never stretched. It sits on a stage of the same table colours
    that continues it beyond its frame, and its edges melt into that stage, so it reads as
    one tabletop rather than a video box. At the end the stage dissolves into the ivory
@@ -701,13 +701,15 @@
   outline-offset: 6px;
 }
 
-/* ── The photograph comes out of the envelope (after the film) ─────────────────
-   When the film ends, the envelope lies open and still. The couple's photograph, almost
-   as large as the envelope, rises inside it: seen only through the envelope's open mouth —
-   the V between its two side folds, closed below by the bottom flap — then out over its
-   edge, onto the open flap. From there it rises towards the visitor and grows until it
-   fills the screen as the first page's photograph (whose frame has the same proportions:
-   index.css, `.intro-photo` — keep --w / --h in step with it).
+/* ── The photograph comes out of the envelope ─────────────────────────────────
+   The couple's photograph, almost as large as the envelope, is in it: from the moment the
+   film's flap starts to lift off the envelope's mouth — the V between its two side folds,
+   closed below by the bottom flap — it is seen there, through the mouth only, uncovered by
+   the rising flap, in its shade at first and then in the light, moving with the envelope
+   (all measured on the film, frame by frame: envelopeTrack.ts). Once the envelope lies
+   still, it slides out over the edge, onto the open flap; from there it rises towards the
+   visitor and grows until it fills the screen as the first page's photograph (whose frame
+   has the same proportions: index.css, `.intro-photo` — keep --w / --h in step with it).
    Everything is measured in the film's own units: 1280 × 720 across the film's frame,
    one unit = --u. The envelope was traced on the film's last frame: its corners (to which
    a camera was fitted: a 40° lens, perspective 1758.39 units, aimed at the frame's centre;
@@ -738,8 +740,22 @@
   pointer-events: none;
 }
 
-.env-cam {
+/* The film's camera draws back a little until its last frame (where the envelope was
+   traced): while the film plays, the photograph follows it — a scale about the frame's
+   centre and a shift, in film units, set frame by frame (envelopeTrack.ts); none once the
+   film has ended. */
+.env-track {
   --u: calc(100cqw / 1280);
+  --track-x: 0;
+  --track-y: 0;
+  --track-s: 1;
+  position: absolute;
+  inset: 0;
+  display: block;
+  transform: translate(calc(var(--track-x) * var(--u)), calc(var(--track-y) * var(--u))) scale(var(--track-s));
+}
+
+.env-cam {
   position: absolute;
   inset: 0;
   display: block;
@@ -755,9 +771,12 @@
    by GSAP:
      --w, --h          size (92% × 90% of the envelope)
      --tx … --rz       the envelope's pose at first (its sheet's translate and rotations)…
-     --ox, --oy, --oz  … and its place in the envelope: at first its top edge at the
-                       bottom of the V (so none of it shows), at last just past the opening
+     --ox, --oy, --oz  … and its place in the envelope: at first well inside it, its top
+                       edge 12 units under the opening (322 of the envelope's 358 units:
+                       it fits, as a card does), at last just past the opening
      --dim             the room's light on it (1) — gone once it reaches the page (0)
+     --light-top,      the light inside the envelope, in the upper and lower half of the V,
+     --light-bottom    as multiply colours (r g b): the flap's shade, then none (white)
    At the end it is exactly the first page's photograph: no pose, same size and crop. */
 .env-print {
   --w: 568;
@@ -769,13 +788,17 @@
   --ry: -0.552;
   --rz: 0.376;
   --ox: 0;
-  --oy: 128;
+  --oy: -6.11;
   --oz: 0.5;
   --dim: 1;
-  /* where the opening and the bottom of the V fall on the photograph (from its top edge) */
-  --opening-y: calc(-179.11 - var(--oy) + var(--h) / 2);
-  --v-bottom-y: calc(-34.2 - var(--oy) + var(--h) / 2);
+  --light-top: 255 255 255;
+  --light-bottom: 255 255 255;
+  /* where the envelope's centre, its opening and the bottom of the V fall on the photograph
+     (from its top left corner) */
   --mid-x: calc(var(--w) / 2);
+  --mid-y: calc(var(--h) / 2 - var(--oy));
+  --opening-y: calc(-179.11 + var(--mid-y));
+  --v-bottom-y: calc(-34.2 + var(--mid-y));
 
   position: absolute;
   top: calc((360 - var(--h) / 2) * var(--u));
@@ -792,7 +815,9 @@
 }
 
 /* While it is in the envelope, only what is past the opening, or inside the V, shows.
-   (It moves straight up in the envelope's plane meanwhile, so the shape is fixed there.) */
+   (It moves straight up in the envelope's plane meanwhile, so the shape is fixed there.)
+   While the film's flap is still lifting off the V, only the part it has uncovered shows:
+   envelopeTrack.ts sets that shape frame by frame (inline, over this one). */
 .env-print[data-clip="mouth"] {
   clip-path: polygon(
     calc(var(--u) * -2000) calc(var(--u) * -2000),
@@ -806,7 +831,8 @@
   );
 }
 
-/* Inside the envelope it is in the envelope's shade, deeper towards the bottom of the V. */
+/* Inside the envelope it is in the envelope's own light: measured on the film in the
+   middle of the V's upper and lower half (y = −143.7 and −80.9 in the envelope's plane). */
 .env-print[data-clip="mouth"]::before {
   content: "";
   position: absolute;
@@ -814,9 +840,10 @@
   z-index: 1;
   background: linear-gradient(
     to bottom,
-    rgb(70 52 34 / 0) calc(var(--opening-y) * var(--u)),
-    rgb(70 52 34 / 0.2) calc(var(--v-bottom-y) * var(--u))
+    rgb(var(--light-top)) calc((-143.7 - var(--oy) + var(--h) / 2) * var(--u)),
+    rgb(var(--light-bottom)) calc((-80.9 - var(--oy) + var(--h) / 2) * var(--u))
   );
+  mix-blend-mode: multiply;
 }
 
 /* The room's light on it. */

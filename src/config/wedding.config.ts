@@ -192,7 +192,7 @@ export const wedding: WeddingConfig = {
 
   family: {
     parents: ['Maria & Liviu Carare', 'Florentina & Petronel Ciuraru'],
-    godparents: ['Georgiana & Alexandru Mosneagu'],
+    godparents: ['Georgiana & Alexandru Moșneagu'],
   },
 
   images: {

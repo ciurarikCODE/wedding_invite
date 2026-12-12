@@ -9,10 +9,12 @@
  * champagne satin, on a cream table, filmed almost from above. The tap plays it once (see
  * RibbonInvitation / film.ts); the film itself unties the bow and opens the envelope:
  *     0.0   film       the bow comes undone, the ribbon slides away, the flap opens  ~7.9 s
- *     ~7.9  out        the couple's photograph rises inside the envelope — seen first at
- *                      the bottom of its V-shaped mouth, then filling it — and slides out
- *                      over the opening, onto the open flap (the film plays on beneath:
- *                      the envelope no longer moves)                                 2.0 s
+ *     ~5.6  inside     the flap starts to lift off the envelope's V-shaped mouth: the
+ *                      couple's photograph is in the envelope, seen through the V only,
+ *                      uncovered by the rising flap, in its shade, then in the light —
+ *                      following the envelope frame by frame (envelopeTrack.ts)     ~2.3 s
+ *     ~7.9  out        it slides out over the opening, onto the open flap (the film
+ *                      plays on beneath: the envelope barely moves any more)          2.0 s
  *    ~10.0  lift       it rises from the table, turns towards the visitor and grows —
  *                      its proportions and framing unchanged — until it fills the
  *                      screen, exactly as the first page's photograph; meanwhile the
@@ -74,8 +76,8 @@ const PART_NAMES = [
   'skip',
 ] as const;
 
-/** What follows the film (only while the scene opens with the film). */
-const ENVELOPE_PART_NAMES = ['filmEnd', 'flight', 'print'] as const;
+/** The photograph in the film's envelope (only while the scene opens with the film). */
+const ENVELOPE_PART_NAMES = ['filmEnd', 'flight', 'track', 'print'] as const;
 
 type PartName = (typeof PART_NAMES)[number];
 export type EnvelopeParts = Record<(typeof ENVELOPE_PART_NAMES)[number], HTMLElement>;
@@ -355,16 +357,33 @@ function restingPlace(flight: HTMLElement, frame: HTMLElement) {
 /** The envelope's opening, in its own plane (invitation.css), and how far the photograph clears it. */
 const OPENING_Y = -179.11;
 const CLEAR = 10;
+/** The light inside the envelope once the flap is open (multiply: none) — invitation.css. */
+const OPEN_LIGHT = '255 255 255';
+
+/**
+ * FILM: the flap starts to lift off the envelope's mouth — from now on the couple's
+ * photograph is in the envelope, seen through the V only, in the flap's shade. (While the
+ * film plays, followEnvelope keeps it on the envelope, uncovered only where the flap has
+ * left the mouth, and in its light, frame by frame.)
+ * `uncovered`: the flap is still lifting, so the photograph is simply there, at once, as the
+ * flap uncovers it; otherwise (the film was only caught up with later) it appears gently.
+ */
+export function photographInside(env: EnvelopeParts, uncovered: boolean) {
+  gsap.set(env.print, { attr: { 'data-clip': 'mouth' } });
+  return uncovered
+    ? gsap.set(env.flight, { opacity: 1 })
+    : gsap.to(env.flight, { opacity: 1, duration: 0.35, ease: 'sine.out' });
+}
 
 /**
  * FILM: everything after the film — the photograph comes out of the envelope.
- * The film ends with the envelope lying open and still. The couple's photograph, almost as
- * large as the envelope, rises inside it, seen only through its open mouth (the V between
- * its side folds), and slides out over the opening onto the open flap; then it rises from
- * the table, turns towards the visitor and grows until it fills the screen, exactly as the
- * first page's photograph — slowly, along one smooth path, its proportions and framing
- * unchanged. Meanwhile the table gives way to the paper behind it. Last, the print gives
- * way to the page's photograph, identical to it, which stays as the page's background.
+ * The film ends with the envelope lying open and still, the couple's photograph — almost as
+ * large as the envelope — in it, seen through its open mouth (the V between its side
+ * folds). It slides out over the opening onto the open flap; then it rises from the table,
+ * turns towards the visitor and grows until it fills the screen, exactly as the first
+ * page's photograph — slowly, along one smooth path, its proportions and framing unchanged.
+ * Meanwhile the table gives way to the paper behind it. Last, the print gives way to the
+ * page's photograph, identical to it, which stays as the page's background.
  * `filmEnded`: the film reached its still end (otherwise it stopped early, and its last
  * frame is dissolved in first).
  */
@@ -378,14 +397,29 @@ export function afterFilmTimeline(
   const tl = gsap.timeline({ onComplete: cb.onComplete, defaults: { ease: 'sine.inOut' } });
   const frame = cb.target();
 
-  // 0. The photograph takes its place deep in the envelope, unseen: none of it is in the V yet.
+  // 0. The photograph is in the envelope, seen through its mouth since the flap started to
+  //    lift off it (photographInside). If the film stopped early, its last frame dissolves
+  //    in, and the photograph takes that frame's pose and light. If the flap had not left
+  //    the mouth yet, the photograph — only partly uncovered — gives way, and comes back
+  //    with the open envelope.
   const at = filmEnded ? 0 : 0.8;
-  if (!filmEnded) tl.to(env.filmEnd, { opacity: 1, duration: at }, 0);
-  tl.set(env.print, { attr: { 'data-clip': 'mouth' } }, at).set(env.flight, { opacity: 1 }, at);
+  tl.set(env.print, { attr: { 'data-clip': 'mouth' } }, 0);
+  if (filmEnded) tl.to(env.flight, { opacity: 1, duration: 0.35 }, 0);
+  else {
+    tl.to(env.filmEnd, { opacity: 1, duration: at }, 0)
+      .to(env.track, { '--track-x': 0, '--track-y': 0, '--track-s': 1, duration: at }, 0)
+      .to(env.print, { '--light-top': OPEN_LIGHT, '--light-bottom': OPEN_LIGHT, duration: at }, 0);
+    if (env.print.style.clipPath) {
+      tl.to(env.flight, { opacity: UNSEEN, duration: 0.25 }, 0).call(
+        () => env.print.style.removeProperty('clip-path'),
+        undefined,
+        0.25,
+      );
+    }
+    tl.to(env.flight, { opacity: 1, duration: at - 0.3 }, 0.3);
+  }
 
-  // 1. It rises inside the envelope — its top edge appears at the bottom of the V and it
-  //    fills the V as it comes up — then slides out over the opening, onto the open flap,
-  //    until it is clear of the envelope.
+  // 1. It slides out over the opening, onto the open flap, until it is clear of the envelope.
   const OUT_AT = at + 0.1;
   const OUT = 2;
   const height = parseFloat(getComputedStyle(env.print).getPropertyValue('--h'));

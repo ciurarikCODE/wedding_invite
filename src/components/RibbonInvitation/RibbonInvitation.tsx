@@ -9,6 +9,7 @@ import {
   getInvitationParts,
   type OpeningCallbacks,
   openingTimeline,
+  photographInside,
   settle,
   setupInvitation,
 } from '../../animations/invitation';
@@ -17,6 +18,7 @@ import { HERO_SIZES, OPENING_FILM } from '../../lib/images';
 import { coupleInitials, coupleTitle, guestGreeting, weddingDate } from '../../lib/wedding';
 import { OliveSprig } from '../OliveSprig/OliveSprig';
 import { ResponsiveImage } from '../ResponsiveImage/ResponsiveImage';
+import { followEnvelope } from './envelopeTrack';
 import { playFilmOnce } from './film';
 import { RibbonKnot, RibbonLoop, RibbonTail } from './RibbonParts';
 
@@ -93,9 +95,9 @@ function FilmEnd() {
 /**
  * Opening scene. By default it is a short film: an ivory envelope tied with champagne
  * satin, on a cream table. The first tap plays it once — the bow comes undone and the
- * envelope opens — then the couple's photograph comes out of it, through its V-shaped
- * mouth, rises from the table and grows until it fills the screen as the first page's
- * photograph, while the table gives way to the paper behind it.
+ * envelope opens, the couple's photograph inside it, seen through its V-shaped mouth —
+ * then the photograph comes out of it, rises from the table and grows until it fills the
+ * screen as the first page's photograph, while the table gives way to the paper behind it.
  * If the film cannot be loaded, the drawn invitation (with its own ribbon) takes its place.
  */
 export function RibbonInvitation({ heroMediaRef, onReveal, onDone }: RibbonInvitationProps) {
@@ -110,6 +112,8 @@ export function RibbonInvitation({ heroMediaRef, onReveal, onDone }: RibbonInvit
   const master = useRef<gsap.core.Timeline | null>(null);
   /** Stops listening to the film (skip / unmount). */
   const stopFilm = useRef<(() => void) | null>(null);
+  /** Stops keeping the photograph on the film's envelope (skip / unmount / film failed). */
+  const stopFollowing = useRef<(() => void) | null>(null);
   const greeting = useMemo(() => guestGreeting(), []);
   // With reduced motion the film is never played, so it is not downloaded either (the poster stays).
   const filmPreload = useMemo(() => (prefersReducedMotion() ? 'none' : 'auto'), []);
@@ -154,7 +158,13 @@ export function RibbonInvitation({ heroMediaRef, onReveal, onDone }: RibbonInvit
     });
   }, [mode, context]);
 
-  useEffect(() => () => stopFilm.current?.(), []);
+  useEffect(
+    () => () => {
+      stopFilm.current?.();
+      stopFollowing.current?.();
+    },
+    [],
+  );
 
   const callbacks: OpeningCallbacks = {
     target: () => heroMediaRef.current,
@@ -172,6 +182,8 @@ export function RibbonInvitation({ heroMediaRef, onReveal, onDone }: RibbonInvit
     if (stateRef.current === 'completed') return;
     stopFilm.current?.();
     stopFilm.current = null;
+    stopFollowing.current?.();
+    stopFollowing.current = null;
     videoRef.current?.pause();
     master.current?.kill();
     appearing.current?.kill();
@@ -202,14 +214,26 @@ export function RibbonInvitation({ heroMediaRef, onReveal, onDone }: RibbonInvit
 
     if (modeRef.current === 'film' && video) {
       // The film plays once, started right here — inside the tap — so no browser blocks it.
-      // Once the envelope lies open (or if the film cannot go on) the photograph comes out.
+      // As soon as its flap starts to lift off the envelope's mouth, the photograph is
+      // inside; once the envelope lies open (or if the film cannot go on) it comes out.
       context.add(() => {
         master.current = settle(getInvitationParts(sceneRef.current!));
       });
+      const env = getInvitationParts(sceneRef.current!).envelope;
+      if (env) {
+        stopFollowing.current = followEnvelope(video, env, (uncovered) => {
+          if (stateRef.current === 'opening') context.add(() => photographInside(env, uncovered));
+        });
+      }
       stopFilm.current = playFilmOnce(
         video,
         (outcome) => {
           stopFilm.current = null;
+          // A film that cannot go on rests on its last frame, which is dissolved in.
+          if (outcome === 'failed') {
+            stopFollowing.current?.();
+            stopFollowing.current = null;
+          }
           if (stateRef.current !== 'opening') return;
           context.add(() => {
             const p = getInvitationParts(sceneRef.current!);
@@ -347,10 +371,12 @@ export function RibbonInvitation({ heroMediaRef, onReveal, onDone }: RibbonInvit
               // The photograph inside the envelope: drawn over the film's frame (the same
               // box and camera), but not part of it, so it stays when the table fades.
               <span className="env-flight" data-inv="flight">
-                <span className="env-cam">
-                  <span className="env-print" data-inv="print">
-                    <span className="env-print-photo">
-                      <ResponsiveImage image={images.hero} sizes={HERO_SIZES} priority alt="" />
+                <span className="env-track" data-inv="track">
+                  <span className="env-cam">
+                    <span className="env-print" data-inv="print">
+                      <span className="env-print-photo">
+                        <ResponsiveImage image={images.hero} sizes={HERO_SIZES} priority alt="" />
+                      </span>
                     </span>
                   </span>
                 </span>
