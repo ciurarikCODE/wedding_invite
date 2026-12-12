@@ -26,7 +26,10 @@ const OG_IMAGE = path.join(ROOT, 'public', 'og-image.jpg');
 const OG_SOURCE = path.join(ROOT, 'public', 'video', 'champagne-ribbon-opening-poster.webp');
 const OG_SIZE = { width: 1200, height: 630 };
 
-const WIDTHS = [480, 828, 1200, 1600, 2000];
+// The largest sizes matter for the main photograph: on a phone only about a quarter of its
+// width fills the screen (HERO_SIZES), so phones ask for ~3× the screen's width. They are
+// made only from sources at least that wide.
+const WIDTHS = [480, 828, 1200, 1600, 2000, 2600, 3200];
 const ENCODERS = {
   avif: (img) => img.avif({ quality: 52, effort: 6, chromaSubsampling: '4:2:0' }),
   webp: (img) => img.webp({ quality: 78, effort: 5, smartSubsample: true }),
@@ -63,8 +66,9 @@ for await (const file of walk(SRC_DIR)) {
   const { width: rawW, height: rawH, orientation } = await base.metadata();
   const [width, height] = orientation && orientation >= 5 ? [rawH, rawW] : [rawW, rawH];
 
-  const widths = WIDTHS.filter((w) => w < width);
-  widths.push(Math.min(width, WIDTHS.at(-1)));
+  // Every size below the largest one, which is the photograph's own width or the largest size.
+  const largest = Math.min(width, WIDTHS.at(-1));
+  const widths = [...WIDTHS.filter((w) => w < largest), largest];
 
   await mkdir(path.join(OUT_DIR, path.dirname(key)), { recursive: true });
 
@@ -81,8 +85,9 @@ for await (const file of walk(SRC_DIR)) {
   const lqip = await base.clone().resize({ width: 20 }).blur(1.2).webp({ quality: 40 }).toBuffer();
 
   manifest[key] = {
-    width,
-    height,
+    // The largest variant's size (sources wider than the largest size are scaled down).
+    width: largest,
+    height: Math.round((height * largest) / width),
     widths,
     placeholder: `data:image/webp;base64,${lqip.toString('base64')}`,
   };

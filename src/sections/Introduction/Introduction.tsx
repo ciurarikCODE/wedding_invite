@@ -98,21 +98,28 @@ export function Introduction({ mediaRef, revealed, nextId }: IntroductionProps) 
         data-intro-copy
         className="relative z-10 flex flex-col items-center px-6 pt-[44svh] pb-[max(0.25rem,env(safe-area-inset-bottom))] text-center short:pt-[42svh] lg:pt-[50svh] lg:pb-[max(0.5rem,1.5svh)]"
       >
-        <p data-intro-item className="eyebrow text-ink" style={{ opacity: 0 }}>
+        {/* Larger and firmer than the other spaced capitals: it lies over the photograph. (No
+            halo: over the darker hair it shows as a blur.) The tighter line keeps the page's
+            height, so the scroll cue still fits on small phones. */}
+        <p
+          data-intro-item
+          className="eyebrow text-[0.9375rem] leading-[1.2] font-medium text-gold-deep lg:text-base"
+          style={{ opacity: 0 }}
+        >
           {messages.heroEyebrow}
         </p>
 
         <h1
           id="intro-title"
           tabIndex={-1}
-          className="display mt-3 text-[clamp(3.1rem,min(16.5vw,11.5svh),9rem)] text-gold outline-none lg:mt-5 lg:flex lg:items-baseline lg:justify-center lg:gap-[0.3em] lg:text-[clamp(3.6rem,min(6.2vw,11svh),7.25rem)]"
+          className="display mt-3 text-[clamp(3.1rem,min(16.5vw,11.5svh),9rem)] text-ink outline-none lg:mt-5 lg:flex lg:items-baseline lg:justify-center lg:gap-[0.3em] lg:text-[clamp(3.6rem,min(6.2vw,11svh),7.25rem)]"
         >
           <span data-intro-item className="block" style={{ opacity: 0 }}>
             {coupleNames[0]}
           </span>
           <span
             data-intro-item
-            className="block font-serif text-[0.5em] leading-[1.15] font-light text-ink italic"
+            className="block font-serif text-[0.5em] leading-[1.15] font-light text-gold italic"
             style={{ opacity: 0 }}
           >
             {labels.and}

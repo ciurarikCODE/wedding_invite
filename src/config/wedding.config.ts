@@ -231,7 +231,7 @@ export const wedding: WeddingConfig = {
     receptionInterlude: 'Apoi, sărbătorim împreună',
     closing: 'Ne-ar bucura nespus să sărbătorim această zi specială alături de voi.',
     signOff: 'Cu drag',
-    rsvp: 'Așteptăm confirmarea prezenței până la {date}.',
+    rsvp: 'Așteptăm confirmarea prezenței până pe {date}.',
     countdownDone: 'Astăzi este ziua cea mare',
     noScript: 'Vă rugăm să activați JavaScript pentru a deschide invitația.',
   },

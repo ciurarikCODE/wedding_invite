@@ -35,15 +35,18 @@ export const generatedImages: Record<string, GeneratedImage> = {
     "placeholder": "data:image/webp;base64,UklGRpAAAABXRUJQVlA4IIQAAAAwBQCdASoUAB4APu1mq1AppSOisBgIATAdiUAYVnHYo/tZBQIzW76wEUNhywcwd3H0AAD+65PkCJAFKa5vxu9FEte5k+WBP7KsEQPjcBp3slh/uiasVRLpQCP3ZNIkPZsSi3xEXZC2XW2OpvfHd7S9pWmdt9U829YP/XGeGiijwWxwAAA="
   },
   "couple/hero": {
-    "width": 1600,
-    "height": 1066,
+    "width": 3200,
+    "height": 2133,
     "widths": [
       480,
       828,
       1200,
-      1600
+      1600,
+      2000,
+      2600,
+      3200
     ],
-    "placeholder": "data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAACwAwCdASoUAA0APu1iqk2ppaQiMAgBMB2JYwCsACFoSc6OsiD3QAD875Df0FDPITh/n2MKT0NNu7l2PAJe3V9e3QefomECQIl3cYpKwgAAAA=="
+    "placeholder": "data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAACwAwCdASoUAA0APu1iqk2ppaQiMAgBMB2JYwCsACELh1/YW+ycAAD875Df0FDWjWcdrZmeYBWm38cROgIfYWan0VOyfUIVmgytCRTEExAAAA=="
   },
   "restaurant/restaurant": {
     "width": 1024,

@@ -166,6 +166,17 @@ export function RibbonInvitation({ heroMediaRef, onReveal, onDone }: RibbonInvit
     [],
   );
 
+  // The photograph is first seen when the envelope opens, mid-film, and it is large (phones
+  // take the 3200 px one). Chrome decodes it while the page loads anyway; Safari may wait
+  // until it is first drawn. Decoding it now, while the invitation waits for its tap, keeps
+  // that frame from waiting for it.
+  useEffect(() => {
+    sceneRef.current
+      ?.querySelector<HTMLImageElement>('[data-inv="print"] img, [data-inv="photo"] img')
+      ?.decode()
+      .catch(() => {});
+  }, []);
+
   const callbacks: OpeningCallbacks = {
     target: () => heroMediaRef.current,
     onReveal: reveal,
