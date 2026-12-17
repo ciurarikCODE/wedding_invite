@@ -82,7 +82,7 @@ export function FinalMessage() {
         </p>
 
         {/* The last line, as on a printed invitation: when to reply by. */}
-        <p data-reveal className="lede mt-12 max-w-[26ch] text-[1.3rem] text-balance text-ink-soft lg:text-[1.45rem]">
+        <p data-reveal className="lede mt-12 max-w-[26ch] text-[1.6rem] text-balance text-ink-soft lg:text-[1.85rem]">
           {rsvpBefore}
           <time dateTime={rsvpDate.iso} className="whitespace-nowrap text-ink">
             {rsvpDate.medium}

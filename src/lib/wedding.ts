@@ -19,12 +19,8 @@ const calendarDate = new Date(`${wedding.date}T12:00:00Z`);
 const format = (options: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat(wedding.locale, { timeZone: 'UTC', ...options }).format(calendarDate);
 
-/** Some languages (e.g. Romanian) write days and months in lower case; on their own line they start with a capital. */
-const capitalize = (text: string) => text.charAt(0).toLocaleUpperCase(wedding.locale) + text.slice(1);
-
 export const weddingDate = {
   iso: wedding.date,
-  weekday: capitalize(format({ weekday: 'long' })),
   /** e.g. "12 June 2027" */
   medium: format({ day: 'numeric', month: 'long', year: 'numeric' }),
   /** e.g. "Saturday, 12 June 2027" */

@@ -15,7 +15,7 @@ interface PlayOnceOptions {
  * once: when the ribbon has settled near the end, or as soon as playback cannot go on
  * (refused, broken, stalled) — so the opening never waits forever. Must be called from
  * the tap handler itself, so the browser counts it as user-initiated playback.
- * Returns a function that stops listening (for skip / unmount).
+ * Returns a function that stops listening (for unmount).
  */
 export function playFilmOnce(
   video: HTMLVideoElement,

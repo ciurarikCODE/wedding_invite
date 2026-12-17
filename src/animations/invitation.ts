@@ -44,7 +44,7 @@
  * The paper background is never animated (the film's table only fades away from it).
  * Only transforms and opacity are tweened — plus the photograph's size as it leaves the
  * envelope (see invitation.css, `.env-print`) and the scrollbar gutter's colour.
- * The visitor can skip at any time: a tap on the screen, a swipe or scroll, or Esc.
+ * Once started, the opening always plays to the end: it cannot be skipped.
  */
 import { gsap } from './gsap';
 

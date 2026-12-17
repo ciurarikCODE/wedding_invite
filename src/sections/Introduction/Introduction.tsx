@@ -98,21 +98,10 @@ export function Introduction({ mediaRef, revealed, nextId }: IntroductionProps) 
         data-intro-copy
         className="relative z-10 flex flex-col items-center px-6 pt-[44svh] pb-[max(0.25rem,env(safe-area-inset-bottom))] text-center short:pt-[42svh] lg:pt-[50svh] lg:pb-[max(0.5rem,1.5svh)]"
       >
-        {/* Larger and firmer than the other spaced capitals: it lies over the photograph. (No
-            halo: over the darker hair it shows as a blur.) The tighter line keeps the page's
-            height, so the scroll cue still fits on small phones. */}
-        <p
-          data-intro-item
-          className="eyebrow text-[0.9375rem] leading-[1.2] font-medium text-gold-deep lg:text-base"
-          style={{ opacity: 0 }}
-        >
-          {messages.heroEyebrow}
-        </p>
-
         <h1
           id="intro-title"
           tabIndex={-1}
-          className="display mt-3 text-[clamp(3.1rem,min(16.5vw,11.5svh),9rem)] text-ink outline-none lg:mt-5 lg:flex lg:items-baseline lg:justify-center lg:gap-[0.3em] lg:text-[clamp(3.6rem,min(6.2vw,11svh),7.25rem)]"
+          className="display text-[clamp(3.1rem,min(16.5vw,11.5svh),9rem)] text-ink outline-none lg:flex lg:items-baseline lg:justify-center lg:gap-[0.3em] lg:text-[clamp(3.6rem,min(6.2vw,11svh),7.25rem)]"
         >
           <span data-intro-item className="block" style={{ opacity: 0 }}>
             {coupleNames[0]}
@@ -129,15 +118,17 @@ export function Introduction({ mediaRef, revealed, nextId }: IntroductionProps) 
           </span>
         </h1>
 
-        {/* The date is the headline under the names; the countdown below it is only a small touch. */}
+        {/* The date is the headline under the names, announced by "Ne căsătorim" — on the
+            paper, not over the photograph, so small capitals keep their contrast. The countdown
+            below it is only a small touch. */}
         <p
           data-intro-item
           className="mt-[clamp(1rem,2.6svh,1.6rem)] flex flex-col items-center short:mt-3 lg:mt-7"
           style={{ opacity: 0 }}
         >
-          <span className="eyebrow flex items-center gap-3 text-gold-deep">
+          <span className="eyebrow flex items-center gap-3 text-[0.8125rem] text-gold-ink lg:text-sm">
             <span aria-hidden="true" className="h-px w-7 bg-gold/70" />
-            {weddingDate.weekday}
+            {messages.heroEyebrow}
             <span aria-hidden="true" className="h-px w-7 bg-gold/70" />
           </span>
           <time
@@ -153,7 +144,7 @@ export function Introduction({ mediaRef, revealed, nextId }: IntroductionProps) 
         </div>
 
         <div data-intro-item className="mt-[clamp(0.5rem,1.8svh,1.25rem)] short:mt-1" style={{ opacity: 0 }}>
-          <ScrollHint targetId={nextId} label={labels.scroll} />
+          <ScrollHint targetId={nextId} label={labels.scroll} coach={revealed ? labels.swipe : undefined} />
         </div>
       </div>
     </section>

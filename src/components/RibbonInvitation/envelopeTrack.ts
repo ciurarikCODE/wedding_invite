@@ -136,7 +136,7 @@ export interface FollowedEnvelope {
  * there at once, only where the flap has left the mouth), false if the film was only
  * caught up with later (it should appear gently).
  * Stops by itself when the film is paused, or when it ends (on the last frame's pose: none).
- * Returns a function that stops it earlier (skip, unmount, a film that cannot go on).
+ * Returns a function that stops it earlier (unmount, a film that cannot go on).
  */
 export function followEnvelope(
   video: HTMLVideoElement,

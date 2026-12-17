@@ -23,14 +23,8 @@ import { playFilmOnce } from './film';
 import { RibbonKnot, RibbonLoop, RibbonTail } from './RibbonParts';
 
 /**
- * Ignore "skip" gestures for a moment after opening, so a double-tap — or a second tap
- * while the knot is only starting to loosen — doesn't skip the show.
- */
-const SKIP_GUARD_MS = 1200;
-
-/**
  * idle       tied with the ribbon, waiting for the first tap
- * opening    the master timeline is playing (can be skipped)
+ * opening    the master timeline is playing (it always plays to the end)
  * completed  the first page is revealed; the scene is fading away
  */
 type OpeningState = 'idle' | 'opening' | 'completed';
@@ -107,12 +101,11 @@ export function RibbonInvitation({ heroMediaRef, onReveal, onDone }: RibbonInvit
   const stateRef = useRef<OpeningState>('idle');
   const [mode, setMode] = useState<OpeningMode>('film');
   const modeRef = useRef<OpeningMode>('film');
-  const openedAt = useRef(0);
   const appearing = useRef<gsap.core.Animation | null>(null);
   const master = useRef<gsap.core.Timeline | null>(null);
-  /** Stops listening to the film (skip / unmount). */
+  /** Stops listening to the film (unmount). */
   const stopFilm = useRef<(() => void) | null>(null);
-  /** Stops keeping the photograph on the film's envelope (skip / unmount / film failed). */
+  /** Stops keeping the photograph on the film's envelope (unmount / film failed). */
   const stopFollowing = useRef<(() => void) | null>(null);
   const greeting = useMemo(() => guestGreeting(), []);
   // With reduced motion the film is never played, so it is not downloaded either (the poster stays).
@@ -188,7 +181,7 @@ export function RibbonInvitation({ heroMediaRef, onReveal, onDone }: RibbonInvit
     onReveal();
   }
 
-  /** Crossfade straight to the page — for skipping and reduced motion. */
+  /** Crossfade straight to the page — for reduced motion, or a film that cannot go on. */
   function leave() {
     if (stateRef.current === 'completed') return;
     stopFilm.current?.();
@@ -210,10 +203,9 @@ export function RibbonInvitation({ heroMediaRef, onReveal, onDone }: RibbonInvit
   }
 
   function open() {
-    // One opening only: later taps skip (see nudge), they never start a second timeline.
+    // One opening only: later taps are ignored, so the show always plays to the end.
     if (stateRef.current !== 'idle') return;
     go('opening');
-    openedAt.current = performance.now();
     if (prefersReducedMotion()) {
       leave();
       return;
@@ -265,28 +257,13 @@ export function RibbonInvitation({ heroMediaRef, onReveal, onDone }: RibbonInvit
     });
   }
 
-  /** Taps / swipes / scrolls: open when idle, skip while the animation plays. */
-  function nudge(isNewGesture = true) {
-    if (stateRef.current === 'idle') open();
-    else if (
-      stateRef.current === 'opening' &&
-      isNewGesture &&
-      performance.now() - openedAt.current > SKIP_GUARD_MS
-    ) {
-      leave();
-    }
-  }
-
-  const onGesture = useEffectEvent((isNewGesture: boolean) => nudge(isNewGesture));
-  const onEscape = useEffectEvent(() => {
-    if (stateRef.current === 'opening') leave();
-  });
+  /** Swipes / scrolls / keys open the invitation too; once it is opening they do nothing. */
+  const onGesture = useEffectEvent(() => open());
 
   useEffect(() => {
     const scene = sceneRef.current!;
     let touchStartY = 0;
     let touchHandled = false;
-    let lastWheel = 0;
 
     const onTouchStart = (e: TouchEvent) => {
       touchStartY = e.touches[0]?.clientY ?? 0;
@@ -296,22 +273,16 @@ export function RibbonInvitation({ heroMediaRef, onReveal, onDone }: RibbonInvit
       if (touchHandled) return;
       if (touchStartY - (e.touches[0]?.clientY ?? touchStartY) > 36) {
         touchHandled = true;
-        onGesture(true);
+        onGesture();
       }
     };
     const onWheel = (e: WheelEvent) => {
-      // Trackpads keep firing wheel events after a flick; only a fresh gesture counts.
-      const now = performance.now();
-      const fresh = now - lastWheel > 350;
-      lastWheel = now;
-      if (e.deltaY > 8) onGesture(fresh);
+      if (e.deltaY > 8) onGesture();
     };
     const onKey = (e: KeyboardEvent) => {
       if (['ArrowDown', 'PageDown', 'End'].includes(e.key)) {
         e.preventDefault();
-        onGesture(true);
-      } else if (e.key === 'Escape') {
-        onEscape();
+        onGesture();
       }
     };
 
@@ -337,9 +308,6 @@ export function RibbonInvitation({ heroMediaRef, onReveal, onDone }: RibbonInvit
       role="dialog"
       aria-modal="true"
       aria-labelledby="inv-greeting"
-      onClick={() => {
-        if (stateRef.current === 'opening') nudge();
-      }}
     >
       <div className="inv-backdrop" data-inv="backdrop" aria-hidden="true" />
 

@@ -2,7 +2,7 @@
 
 An interactive, cinematic digital wedding invitation: a static React site deployed to GitHub Pages.
 
-Guests open a link (usually from WhatsApp) and find an ivory envelope tied with a champagne satin ribbon, lying on a cream table. The first tap plays a short film once: the bow comes undone, the ribbon slides away and the envelope opens. The couple's photograph is already inside: as the flap lifts, it uncovers the photograph through the envelope's V-shaped mouth, first in the flap's shade, then in the light. Once the envelope lies still, the photograph slides out over the opening onto the open flap. It then rises from the table and grows, keeping its proportions and framing, until it fills the screen, while the table gives way to the paper behind it. The photograph stays as the first page's background: its lower part gives way to the paper as the names, the date (the headline under the names) and a small live countdown appear over it, with a quiet scroll indicator. From there the page scrolls as one continuous story: a short editorial page (words only, naming the parents and the godparents), the church, the reception, and a closing page with the couple's monogram seal.
+Guests open a link (usually from WhatsApp) and find an ivory envelope tied with a champagne satin ribbon, lying on a cream table. The first tap plays a short film once: the bow comes undone, the ribbon slides away and the envelope opens. The couple's photograph is already inside: as the flap lifts, it uncovers the photograph through the envelope's V-shaped mouth, first in the flap's shade, then in the light. Once the envelope lies still, the photograph slides out over the opening onto the open flap. It then rises from the table and grows, keeping its proportions and framing, until it fills the screen, while the table gives way to the paper behind it. The photograph stays as the first page's background: its lower part gives way to the paper as the names, the date (the headline under the names) and a small live countdown appear over it, with a quiet scroll indicator. Until the guest first scrolls, that indicator is replaced by a fingertip's fine gold outline pressing and gliding up beside "Glisează în jos"; it then dissolves for good. From there the page scrolls as one continuous story: a short editorial page (words only, naming the parents and the godparents), the church, the reception, and a closing page with the couple's monogram seal.
 
 If the film cannot load, the drawn invitation is used instead: an ivory card tied with its own ribbon, which unties (the knot relaxes, one loop and then the other is drawn back into it, the ends ease apart and the ribbon falls away in one piece) before the card opens like a book and its photograph dissolves into the first page.
 
@@ -134,7 +134,7 @@ src/
   components/
     RibbonInvitation/       the opening: film (film.ts) + the photograph coming out of it; card + SVG ribbon (fallback)
     OliveSprig/             SVG olive sprig (line drawing / filled)
-    ScrollHint/             animated scroll indicator on the first page
+    ScrollHint/             animated scroll indicator on the first page (and the one-time swipe gesture)
     WaxSeal/                SVG wax seal with the couple's initials
     Countdown/              live countdown (first page only)
     LocationSection/        cinematic venue scene + Google Maps button
@@ -148,8 +148,8 @@ src/
 
 - **Palette**, sampled from the photographs: ivory paper, champagne, the sand of the suit, antique gold for hairlines, champagne satin for the ribbon, and sage (the foliage) for the olive sprig and the wax seal.
 - **Type**: Cormorant Garamond (light and italic) for display, and Jost in spaced capitals for details. Both are self-hosted and cover Romanian diacritics.
-- **Motion**: transform and opacity only, tied to natural scrolling. There is no scroll hijacking, pinning or snapping. The opening can be skipped at any moment by tapping anywhere on the screen, swiping, scrolling or pressing Esc. There is no skip button. A tap in the first 1.2 s is ignored, so a double tap does not skip the show. With *reduce motion* enabled, the film is not played or downloaded (its first frame is shown), the invitation simply crossfades to the page, and scroll effects are off.
-- **Accessibility**: semantic sections and headings, real `<button>` and `<a>` elements, `<time>` and `<address>` markup, focus management after the opening, and AA-contrast text colours.
+- **Motion**: transform and opacity only, tied to natural scrolling. There is no scroll hijacking, pinning or snapping. Once started, the opening always plays to the end: taps, swipes, scrolling and keys are ignored until the first page appears. With *reduce motion* enabled, the film is not played or downloaded (its first frame is shown), the invitation simply crossfades to the page, and scroll effects are off.
+- **Accessibility**: semantic sections and headings, real `<button>` and `<a>` elements, `<time>` and `<address>` markup, focus management after the opening, and AA-contrast text colours. The phone's text-size setting is followed up to 1.2× (`<meta name="text-scale">` in `index.html`, the cap on `html` in `src/styles/index.css`), so a very large setting cannot break the layout.
 
 ## Credits
 

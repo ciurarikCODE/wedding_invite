@@ -135,6 +135,8 @@ export interface WeddingConfig {
     openInvitationHint: string;
     /** Screen-reader name of the animated scroll indicator (not shown on screen). */
     scroll: string;
+    /** Next to the swipe gesture shown on the first page until the guest first scrolls. */
+    swipe: string;
     and: string;
     days: string;
     hours: string;
@@ -240,6 +242,7 @@ export const wedding: WeddingConfig = {
     openInvitation: 'Deschide invitația',
     openInvitationHint: 'Atinge panglica',
     scroll: 'Derulează',
+    swipe: 'Glisează în jos',
     and: '&',
     days: 'Zile',
     hours: 'Ore',
