@@ -17,6 +17,7 @@
  *    • the church photograph — photos/church/church.jpg is an Unsplash stand-in,
  *      and its `alt` text describes that stand-in, not the real church
  *    • countdownTime: the countdown currently ends at 07:00, not at the ceremony
+ *    • calendar.endTime: when the event ends in the guests' calendars (04:00 next morning)
  */
 
 // ── Types ────────────────────────────────────────────────────────────────────
@@ -77,6 +78,29 @@ export interface WeddingConfig {
   countdownTime?: string;
   /** Guests are asked to confirm by this day ("YYYY-MM-DD"); see `messages.rsvp`. */
   rsvpBy: string;
+  /**
+   * The "add to calendar" button at the end of the invitation. The event starts with the
+   * religious ceremony (`ceremony.time`); its location is the church, and its notes list both
+   * venues with their times, addresses and map links, plus the reply-by line.
+   */
+  calendar: {
+    /** Event name in the guest's calendar — "{couple}" is replaced, e.g. "Nunta Ioana & Alexandru". */
+    title: string;
+    /** Local end time ("HH:mm"); a time earlier than the ceremony means the next morning. */
+    endTime: string;
+  };
+  /**
+   * Background music. It starts with the tap that opens the invitation (browsers allow sound
+   * only after a tap), loops softly, pauses while the guest is in another app, and the small
+   * round button in the top corner turns it off and on. Delete the block for no music.
+   */
+  music?: {
+    /** The file inside public/, e.g. "audio/song.mp3" (MP3 plays everywhere; see README for preparing one). */
+    src: string;
+    /** Shown in the phone's media controls (notification / lock screen). */
+    title: string;
+    artist: string;
+  };
   ceremony: Venue;
   reception: Venue;
   /**
@@ -127,6 +151,13 @@ export interface WeddingConfig {
     rsvp: string;
     /** Replaces the countdown once it reaches zero. */
     countdownDone: string;
+    /**
+     * Shown under the calendar button inside apps' built-in browsers (Messenger, Instagram,
+     * Facebook…), which cannot add events to the phone's calendar. "{browser}" becomes Safari
+     * on iPhone, Chrome elsewhere. `linkCopied` is put in front when the link was copied.
+     */
+    calendarInApp: string;
+    linkCopied: string;
     /** Shown only if the browser has JavaScript disabled. */
     noScript: string;
   };
@@ -135,6 +166,10 @@ export interface WeddingConfig {
     openInvitationHint: string;
     /** Screen-reader name of the animated scroll indicator (not shown on screen). */
     scroll: string;
+    /** The music button: its name for screen readers, and its tooltip on computers (off / on). */
+    music: string;
+    musicTurnOff: string;
+    musicTurnOn: string;
     /** Next to the swipe gesture shown on the first page until the guest first scrolls. */
     swipe: string;
     and: string;
@@ -144,6 +179,9 @@ export interface WeddingConfig {
     seconds: string;
     openInMaps: string;
     opensInNewTab: string;
+    addToCalendar: string;
+    /** Screen readers only: where the calendar button leads on Android and computers. */
+    opensGoogleCalendar: string;
   };
 }
 
@@ -165,6 +203,20 @@ export const wedding: WeddingConfig = {
   countdownTime: '07:00',
 
   rsvpBy: '2027-07-01',
+
+  calendar: {
+    title: 'Nunta {couple}',
+    // TODO: confirm — the event runs from the ceremony (15:00) until 04:00 the next morning.
+    endTime: '04:00',
+  },
+
+  music: {
+    // Alex Warren — "Ordinary": the couple's choice, from their own copy (a commercial
+    // recording, not free to share — see README → Background music). Prepared quiet (−30 LUFS).
+    src: 'audio/alex-warren-ordinary.mp3',
+    title: 'Ordinary',
+    artist: 'Alex Warren',
+  },
 
   ceremony: {
     title: 'Cununia religioasă',
@@ -235,6 +287,8 @@ export const wedding: WeddingConfig = {
     signOff: 'Cu drag',
     rsvp: 'Așteptăm confirmarea prezenței până pe {date}.',
     countdownDone: 'Astăzi este ziua cea mare',
+    calendarInApp: 'Deschideți invitația în {browser} și apăsați din nou butonul.',
+    linkCopied: 'Linkul invitației a fost copiat.',
     noScript: 'Vă rugăm să activați JavaScript pentru a deschide invitația.',
   },
 
@@ -242,6 +296,9 @@ export const wedding: WeddingConfig = {
     openInvitation: 'Deschide invitația',
     openInvitationHint: 'Atinge panglica',
     scroll: 'Derulează',
+    music: 'Muzică',
+    musicTurnOff: 'Oprește muzica',
+    musicTurnOn: 'Pornește muzica',
     swipe: 'Glisează în jos',
     and: '&',
     days: 'Zile',
@@ -250,5 +307,7 @@ export const wedding: WeddingConfig = {
     seconds: 'Secunde',
     openInMaps: 'Deschide în Google Maps',
     opensInNewTab: 'se deschide în Google Maps',
+    addToCalendar: 'Adaugă în calendar acest eveniment',
+    opensGoogleCalendar: 'se deschide în Google Calendar',
   },
 };

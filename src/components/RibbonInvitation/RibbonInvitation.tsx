@@ -38,6 +38,8 @@ type OpeningMode = 'film' | 'card';
 interface RibbonInvitationProps {
   /** The first page's photograph (full screen) — the invitation's photograph becomes it. */
   heroMediaRef: RefObject<HTMLElement | null>;
+  /** The guest opens the invitation — called inside their tap (the background music starts here). */
+  onOpen?: () => void;
   /** The first page can appear (names, countdown) and becomes interactive. */
   onReveal: () => void;
   /** The scene can be removed. */
@@ -94,7 +96,7 @@ function FilmEnd() {
  * screen as the first page's photograph, while the table gives way to the paper behind it.
  * If the film cannot be loaded, the drawn invitation (with its own ribbon) takes its place.
  */
-export function RibbonInvitation({ heroMediaRef, onReveal, onDone }: RibbonInvitationProps) {
+export function RibbonInvitation({ heroMediaRef, onOpen, onReveal, onDone }: RibbonInvitationProps) {
   const sceneRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [state, setState] = useState<OpeningState>('idle');
@@ -206,6 +208,7 @@ export function RibbonInvitation({ heroMediaRef, onReveal, onDone }: RibbonInvit
     // One opening only: later taps are ignored, so the show always plays to the end.
     if (stateRef.current !== 'idle') return;
     go('opening');
+    onOpen?.();
     if (prefersReducedMotion()) {
       leave();
       return;

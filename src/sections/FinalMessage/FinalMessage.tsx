@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { gsap } from '../../animations/gsap';
 import { drawLines, focusReveal, revealOnScroll, useScrollMotion } from '../../animations/scrollAnimations';
+import { CalendarButton } from '../../components/CalendarButton/CalendarButton';
 import { ResponsiveImage } from '../../components/ResponsiveImage/ResponsiveImage';
 import { WaxSeal } from '../../components/WaxSeal/WaxSeal';
 import { wedding } from '../../config/wedding.config';
@@ -9,7 +10,8 @@ import { coupleNames, coupleTitle, rsvpDate, weddingDate } from '../../lib/weddi
 /**
  * The closing page: an arched sheet of ivory paper rises over the evening scene.
  * The couple's olive wax seal, one sentence, the closing photograph (the only couple
- * photo after the first page), the couple's signature and, last, the date to reply by.
+ * photo after the first page), the couple's signature, the date to reply by and, last,
+ * the button that adds the wedding to the guest's calendar.
  */
 export function FinalMessage() {
   const root = useRef<HTMLElement>(null);
@@ -89,6 +91,11 @@ export function FinalMessage() {
           </time>
           {rsvpAfter}
         </p>
+
+        {/* The guest takes the day with them: date, time, places and map links in their own calendar. */}
+        <div data-reveal className="mt-10">
+          <CalendarButton />
+        </div>
       </div>
     </section>
   );

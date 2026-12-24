@@ -1,4 +1,5 @@
-import type { Venue } from '../config/wedding.config';
+// Explicit extension: also loaded by vite.config.ts (through lib/calendar.ts) under Node's resolver.
+import type { Venue } from '../config/wedding.config.ts';
 
 /**
  * Builds a universal Google Maps link (Maps URLs API).

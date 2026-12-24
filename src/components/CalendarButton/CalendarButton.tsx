@@ -1,0 +1,105 @@
+import { CalendarPlus } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { wedding } from '../../config/wedding.config';
+import { CALENDAR_FILE, googleCalendarUrl } from '../../lib/calendar';
+
+type Route =
+  /** iPhone, iPad, Mac: the .ics file opens in Calendar ("Add to Calendar"). */
+  | { kind: 'file' }
+  /** Android and other computers: Google Calendar's filled-in form (it syncs to the phone's calendar). */
+  | { kind: 'google' }
+  /** An app's built-in browser (Messenger, Instagram…): it can't reach the calendar, so guide the guest out. */
+  | { kind: 'in-app'; browser: string };
+
+function calendarRoute(): Route {
+  const ua = navigator.userAgent;
+  const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const android = /Android/.test(ua);
+  // Facebook, Messenger, Instagram & co.; Android web views ("; wv)"); on iOS any web view
+  // without Safari's signature — Safari, Chrome, Firefox and Safari views in apps all carry "Safari/".
+  // Their downloads don't reach Calendar, and Google refuses to sign in inside them.
+  const inApp =
+    /FBAN|FBAV|FB_IAB|Instagram|Line\/|MicroMessenger|Snapchat|musical_ly|BytedanceWebview/.test(ua) ||
+    (android && /; wv\)/.test(ua)) ||
+    (ios && !/Safari\//.test(ua));
+  if (inApp) return { kind: 'in-app', browser: ios ? 'Safari' : 'Chrome' };
+  if (ios || /Macintosh/.test(ua)) return { kind: 'file' };
+  return { kind: 'google' };
+}
+
+/** The invitation's address, without the guest's name (?to=…), for the event's notes. */
+const invitationAddress = () =>
+  /^https?:$/.test(location.protocol) ? `${location.origin}${location.pathname}` : undefined;
+
+// Same measure as the venues' Maps button; on narrow phones the label wraps onto two centred lines.
+const BUTTON =
+  'group inline-flex min-h-10 max-w-full items-center justify-center rounded-full border border-gold/70 px-5 py-2 text-ink transition-[background-color,color,border-color] duration-500 ease-silk hover:border-ink hover:bg-ink hover:text-ivory focus-visible:border-ink focus-visible:bg-ink focus-visible:text-ivory active:border-ink active:bg-ink active:text-ivory';
+
+/**
+ * "Add to calendar": the wedding — date, time, the church as location, both venues with
+ * their addresses and map links in the notes — goes into the guest's own calendar, by the
+ * route this device supports (see `calendarRoute`).
+ */
+export function CalendarButton() {
+  const { labels, messages } = wedding;
+  const [route] = useState(calendarRoute);
+  const [hint, setHint] = useState('');
+
+  const hintRef = useRef<HTMLParagraphElement>(null);
+
+  // The hint appears below the last line of the page: bring it into view.
+  useEffect(() => {
+    if (!hint) return;
+    const smooth = window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
+    hintRef.current?.scrollIntoView({ block: 'nearest', behavior: smooth ? 'smooth' : 'auto' });
+  }, [hint]);
+
+  // The icon sits in the text's first line, so a wrapped label stays centred with it.
+  const content = (
+    <span className="eyebrow text-center text-[0.64rem] tracking-[0.16em] text-balance">
+      <CalendarPlus
+        aria-hidden="true"
+        className="mr-2.5 inline-block size-[0.95rem] -translate-y-px align-middle transition-transform duration-500 ease-silk group-hover:-translate-y-[3px]"
+        strokeWidth={1.4}
+      />
+      {labels.addToCalendar}
+    </span>
+  );
+
+  const guideOut = async () => {
+    let copied = false;
+    try {
+      await navigator.clipboard.writeText(location.href);
+      copied = true;
+    } catch {
+      // No clipboard in this web view — the guest opens the invitation from the app's menu instead.
+    }
+    const guide = messages.calendarInApp.replace('{browser}', route.kind === 'in-app' ? route.browser : '');
+    setHint(copied ? `${messages.linkCopied} ${guide}` : guide);
+  };
+
+  return (
+    <div className="flex flex-col items-center">
+      {route.kind === 'file' && (
+        <a href={`./${CALENDAR_FILE}`} type="text/calendar" className={BUTTON}>
+          {content}
+        </a>
+      )}
+      {route.kind === 'google' && (
+        <a href={googleCalendarUrl(invitationAddress())} target="_blank" rel="noopener noreferrer" className={BUTTON}>
+          {content}
+          <span className="sr-only"> ({labels.opensGoogleCalendar})</span>
+        </a>
+      )}
+      {route.kind === 'in-app' && (
+        <button type="button" onClick={guideOut} className={BUTTON}>
+          {content}
+        </button>
+      )}
+      {/* Always in the page (empty, no height) so screen readers announce the hint when it appears. */}
+      <p ref={hintRef} role="status" className="calendar-hint lede mt-5 max-w-[28ch] text-[1.15rem] text-balance text-ink-soft empty:mt-0">
+        {hint}
+      </p>
+    </div>
+  );
+}

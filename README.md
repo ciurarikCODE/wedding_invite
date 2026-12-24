@@ -30,6 +30,8 @@ Every detail lives in **[`src/config/wedding.config.ts`](src/config/wedding.conf
 | Church: name, time, address, map pin, note | `ceremony` |
 | Restaurant: name, time, address, map pin, parking | `reception` |
 | Parents and godparents (named before the church) | `family` |
+| Calendar event: its name, when it ends | `calendar` |
+| Background music (file, title, artist) | `music` |
 | Photographs and their crop focus | `images`, `ceremony.image`, `reception.image` |
 | All texts (intro, closing, interludes…) | `messages` |
 | Interface labels (Days, Hours, Open invitation…) | `labels` |
@@ -40,6 +42,14 @@ Lines marked `TODO` are placeholders and must be replaced before the link is sen
 ### Map buttons
 
 Each venue gets a universal Google Maps link. It opens the Google Maps **app** on Android and iOS when installed, and the browser otherwise. For an exact pin, set `maps.coordinates` (in Google Maps, right-click the venue and click the coordinates to copy them). Alternatively, paste a shared link into `maps.url`, or add a `maps.placeId`.
+
+### Add to calendar
+
+The last button of the invitation puts the wedding into the guest's own calendar: start at the ceremony (`ceremony.time`), end at `calendar.endTime`, the church as the location, and both venues with their times, addresses and map links in the notes, plus the reply-by line and two reminders (the day before, two hours before). Everything comes from the config file; nothing needs editing by hand.
+
+- **iPhone, iPad, Mac** — the build publishes the event as `nunta.ics` (made from the config by `vite.config.ts`), which Safari opens straight in Calendar ("Add to Calendar").
+- **Android and other computers** — Google Calendar's new-event form opens already filled in; once saved, it shows in the phone's calendar.
+- **Apps' built-in browsers** (Messenger, Instagram, Facebook) can't reach the phone's calendar. There, the button copies the invitation link and asks the guest to open it in Safari or Chrome.
 
 ### Time zone
 
@@ -97,6 +107,26 @@ To replace the film:
 7. Re-measure, frame by frame, from the moment the flap starts to lift: the envelope's movement, the flap's edge over the mouth, and the light inside it (`envelopeTrack.ts`).
 8. Update the moment the photograph slides out (`tail`).
 
+## Background music
+
+The music starts with the tap that opens the invitation (browsers allow sound only after a tap; if the guest opens it with a swipe, it starts with their next touch). It fades in, loops, pauses while the guest is in another app and resumes when they come back. The small round button in the top corner is always on screen: four fine bars sway while it plays, a crossed-out note shows it is off. A guest who turns it off keeps it off on later visits.
+
+The song is **Alex Warren — "Ordinary"**, the couple's choice, taken from their own copy. It is a commercial recording, protected by copyright and not free to share: if this repository is public on GitHub, the file is public too, and the label can ask GitHub to take it down. Keep the repository private, or swap in a freely licensed piece.
+
+`public/audio/alex-warren-ordinary.mp3` holds the sound only (no video): the silence at both ends trimmed, with short fades so the loop restarts softly, normalised to **−30 LUFS** — quiet, truly in the background. The level lives in the file because iPhones ignore the page's volume and play the file as it is; −30 is about 12 dB below a normal music level, so raise or lower that one number to taste. MP3 at ~110 kb/s (2.6 MB, streamed while it plays).
+
+To use another song, put it in `public/audio/` and change `music` in the config (`src`, plus `title` and `artist` for the phone's media controls). Prepare it the same way with [ffmpeg](https://ffmpeg.org/) (a video file works too, only its sound is kept):
+
+```sh
+ffmpeg -i song.m4a -map 0:a -map_metadata -1 \
+  -af "loudnorm=I=-30:TP=-1.5:LRA=11,aresample=44100" \
+  -c:a libmp3lame -q:a 5 public/audio/song.mp3
+```
+
+For a classical or other very dynamic recording, add `acompressor=threshold=-30dB:ratio=1.8:attack=80:release=900:knee=6,` before `loudnorm` so its quiet passages still carry on a phone's speaker. Never leave the original (video) file in `public/`: everything there is published with the site.
+
+Delete the `music` block for no music at all (the button disappears with it).
+
 ## Personal links for each guest
 
 Add `?to=` to the link to greet guests by name above the invitation:
@@ -125,6 +155,7 @@ Messenger and Facebook remember a link's preview for weeks, including a link tha
 photos/                     source photographs (processed by `npm run images`)
 public/images/              optimised photos, paper texture
 public/video/               the opening film, its first and last frames
+public/audio/               the background music (see Background music)
 scripts/optimize-images.mjs image pipeline (sharp)
 src/
   config/wedding.config.ts  ← every wedding detail
@@ -138,6 +169,8 @@ src/
     WaxSeal/                SVG wax seal with the couple's initials
     Countdown/              live countdown (first page only)
     LocationSection/        cinematic venue scene + Google Maps button
+    CalendarButton/         "add to calendar" at the end (event built in lib/calendar.ts)
+    MusicToggle/            the music button in the top corner (playback in lib/music.ts)
     SectionTransition/      intertitles between scenes
     ResponsiveImage/        AVIF/WebP <picture> with blur placeholder
   sections/                 Introduction, Story, Church, Reception, FinalMessage
@@ -155,3 +188,5 @@ src/
 
 The placeholder church photograph comes from Unsplash under the free [Unsplash License](https://unsplash.com/license):
 church interior (`photo-1761393971608-4aff0c24bf54`). Replace it with the real church before sending.
+
+Background music: Alex Warren — "Ordinary" (commercial recording, the couple's own copy; see Background music).

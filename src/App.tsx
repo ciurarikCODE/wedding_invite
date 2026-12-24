@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ScrollTrigger } from './animations/gsap';
+import { MusicToggle } from './components/MusicToggle/MusicToggle';
 import { RibbonInvitation } from './components/RibbonInvitation/RibbonInvitation';
 import { SectionTransition } from './components/SectionTransition/SectionTransition';
 import { wedding } from './config/wedding.config';
+import { beginMusic } from './lib/music';
 import { Church } from './sections/Church/Church';
 import { FinalMessage } from './sections/FinalMessage/FinalMessage';
 import { Introduction } from './sections/Introduction/Introduction';
@@ -45,7 +47,12 @@ export default function App() {
 
   return (
     <>
-      {sceneMounted && <RibbonInvitation heroMediaRef={heroMediaRef} onReveal={handleReveal} onDone={handleDone} />}
+      {sceneMounted && (
+        <RibbonInvitation heroMediaRef={heroMediaRef} onOpen={beginMusic} onReveal={handleReveal} onDone={handleDone} />
+      )}
+
+      {/* Always on screen, over the opening scene too. */}
+      <MusicToggle />
 
       {/* One continuous sheet of paper behind every light scene — no seams between sections.
           Photographs of the couple appear only on the first page and in the closing. */}

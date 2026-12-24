@@ -5,6 +5,13 @@ import react from '@vitejs/plugin-react';
 import { defineConfig, type HtmlTagDescriptor, type Plugin } from 'vite';
 import { generatedImages } from './src/config/images.generated.ts';
 import { wedding } from './src/config/wedding.config.ts';
+import { CALENDAR_FILE, calendarIcs } from './src/lib/calendar.ts';
+
+/**
+ * Absolute address of the published site with a trailing slash — the GitHub Actions workflow
+ * passes SITE_URL (e.g. https://name.github.io/wedding/). Empty in local builds.
+ */
+const SITE_URL = (process.env.SITE_URL ?? '').replace(/\/?$/, '/').replace(/^\/$/, '');
 
 /**
  * Fills <head> from wedding.config.ts: page title, link-preview tags (WhatsApp,
@@ -26,7 +33,7 @@ function invitationHead(): Plugin {
   }).format(new Date(`${wedding.date}T12:00:00Z`));
   const title = `${couple} · ${date}`;
   const description = `${wedding.messages.envelopeIntro}. ${wedding.messages.introduction}`;
-  const siteUrl = (process.env.SITE_URL ?? '').replace(/\/?$/, '/').replace(/^\/$/, './');
+  const siteUrl = SITE_URL || './';
   // Messenger, Facebook and WhatsApp keep a shared link's picture for weeks. The address
   // carries a fingerprint of the file, so a new picture is fetched as soon as it changes.
   const previewVersion = createHash('sha256')
@@ -133,11 +140,33 @@ function invitationHead(): Plugin {
   };
 }
 
+/**
+ * Publishes the wedding as a calendar file (src/lib/calendar.ts) next to index.html, served as
+ * text/calendar — the form iPhone, iPad and Mac open straight in Calendar ("Add to Calendar").
+ * The dev server builds it on every request, so edits to wedding.config.ts show at once.
+ */
+function calendarFile(): Plugin {
+  const ics = () => calendarIcs({ siteUrl: SITE_URL || undefined });
+  return {
+    name: 'calendar-file',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        if (req.url?.split('?')[0] !== `/${CALENDAR_FILE}`) return next();
+        res.setHeader('Content-Type', 'text/calendar; charset=utf-8');
+        res.end(ics());
+      });
+    },
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: CALENDAR_FILE, source: ics() });
+    },
+  };
+}
+
 // https://vite.dev/config/
 export default defineConfig({
   // Relative base: works on https://<user>.github.io/<repo>/, a custom domain, or any sub-folder.
   base: './',
-  plugins: [react(), tailwindcss(), invitationHead()],
+  plugins: [react(), tailwindcss(), invitationHead(), calendarFile()],
   build: {
     target: 'es2022',
     assetsInlineLimit: 2048,
