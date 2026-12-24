@@ -95,6 +95,61 @@ function setup() {
   book.setActiveSheet(book.getSheetByName(SUMMARY));
 }
 
+/**
+ * Only if "Rezumat" shows errors: run this (▶ Run) and copy what it writes in the Execution log
+ * under the code. It changes nothing: its test formulas go into a temporary tab, deleted at once.
+ */
+function diagnose() {
+  const book = SpreadsheetApp.getActiveSpreadsheet();
+  const lines = [`locale: ${book.getSpreadsheetLocale()} | time zone: ${book.getSpreadsheetTimeZone()}`];
+  lines.push(`tabs: ${book.getSheets().map((sheet) => `"${sheet.getName()}"`).join(', ')}`);
+
+  const visits = book.getSheetByName(VISITS);
+  if (visits) {
+    const header = visits.getRange(1, 1, 1, HEADER.length).getDisplayValues()[0];
+    lines.push(`${VISITS}: ${visits.getLastRow() - 1} rows | header: ${header.join(' | ')}`);
+    if (visits.getLastRow() > 1) lines.push(`last row: ${visits.getRange(visits.getLastRow(), 1, 1, HEADER.length).getDisplayValues()[0].join(' | ')}`);
+  } else {
+    lines.push(`${VISITS}: MISSING`);
+  }
+
+  const summary = book.getSheetByName(SUMMARY);
+  if (summary) {
+    for (const a1 of ['A5', 'B5', 'C5', 'D5', 'F5', 'I5', 'A21']) {
+      const cell = summary.getRange(a1);
+      lines.push(`${SUMMARY}!${a1}: ${cell.getFormula() || '(text) ' + cell.getDisplayValue()} → ${cell.getDisplayValue()}`);
+    }
+  } else {
+    lines.push(`${SUMMARY}: MISSING`);
+  }
+
+  const tests = [
+    '=IFERROR(NA(), "da")',
+    '=IFERROR(NA(); "da")',
+    `=COUNTIF(${VISITS}!$D$2:$D, "Link deschis")`,
+    `=COUNTIF(${VISITS}!$D$2:$D; "Link deschis")`,
+    `=COUNTUNIQUEIFS(${VISITS}!$B$2:$B, ${VISITS}!$D$2:$D, "Link deschis")`,
+    `=COUNTUNIQUEIFS(${VISITS}!$B$2:$B; ${VISITS}!$D$2:$D; "Link deschis")`,
+    `=COUNTUNIQUE(${VISITS}!$B$2:$B)`,
+    '=1/2',
+    '=1,5+1',
+  ];
+  const old = book.getSheetByName('diagnostic-temporar');
+  if (old) book.deleteSheet(old);
+  const scratch = book.insertSheet('diagnostic-temporar');
+  try {
+    tests.forEach((formula, i) => scratch.getRange(i + 1, 1).setFormula(formula));
+    SpreadsheetApp.flush();
+    tests.forEach((formula, i) => {
+      const cell = scratch.getRange(i + 1, 1);
+      lines.push(`test ${formula} → ${cell.getDisplayValue()} (stored as ${cell.getFormula()})`);
+    });
+  } finally {
+    book.deleteSheet(scratch);
+  }
+  console.log(lines.join('\n'));
+}
+
 function reply(text) {
   return ContentService.createTextOutput(text);
 }
