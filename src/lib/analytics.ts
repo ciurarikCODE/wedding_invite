@@ -114,7 +114,9 @@ function send() {
 /** Starts counting (published site only) and counts the visit itself. Call once, at start-up. */
 export function initAnalytics() {
   const out = optedOut();
-  const url = wedding.analytics.endpoint;
+  // Signed in to several Google accounts, the deploy dialog may give ".../macros/u/1/s/…/exec":
+  // "/u/1" means "my second account in this browser", which a guest's browser does not have.
+  const url = wedding.analytics.endpoint.replace(/\/macros\/u\/\d+\//, '/macros/');
   if (!url || !import.meta.env.PROD || LOCAL_HOST.test(location.hostname)) return;
   if (out || navigator.webdriver || ROBOT.test(navigator.userAgent)) return;
   endpoint = url;
