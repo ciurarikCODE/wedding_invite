@@ -17,7 +17,6 @@
  *    • the church photograph — photos/church/church.jpg is an Unsplash stand-in,
  *      and its `alt` text describes that stand-in, not the real church
  *    • countdownTime: the countdown currently ends at 07:00, not at the ceremony
- *    • calendar.endTime: when the event ends in the guests' calendars (04:00 next morning)
  */
 
 // ── Types ────────────────────────────────────────────────────────────────────
@@ -158,6 +157,11 @@ export interface WeddingConfig {
      */
     calendarInApp: string;
     linkCopied: string;
+    /**
+     * Samsung phones: the calendar button downloads the event as a file, which then opens in
+     * Samsung Calendar. Shown under the button after the tap — "{file}" is the file's name.
+     */
+    calendarDownloaded: string;
     /** Shown only if the browser has JavaScript disabled. */
     noScript: string;
   };
@@ -206,8 +210,8 @@ export const wedding: WeddingConfig = {
 
   calendar: {
     title: 'Nunta {couple}',
-    // TODO: confirm — the event runs from the ceremony (15:00) until 04:00 the next morning.
-    endTime: '04:00',
+    // The couple's choice: the event stays on 25 July only — from the ceremony (15:00) to 23:59.
+    endTime: '23:59',
   },
 
   music: {
@@ -289,6 +293,7 @@ export const wedding: WeddingConfig = {
     countdownDone: 'Astăzi este ziua cea mare',
     calendarInApp: 'Deschideți invitația în {browser} și apăsați din nou butonul.',
     linkCopied: 'Linkul invitației a fost copiat.',
+    calendarDownloaded: 'Atingeți „Deschide” pe fișierul descărcat ({file}) și salvați evenimentul în calendar.',
     noScript: 'Vă rugăm să activați JavaScript pentru a deschide invitația.',
   },
 

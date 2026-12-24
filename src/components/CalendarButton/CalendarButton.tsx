@@ -6,10 +6,38 @@ import { CALENDAR_FILE, googleCalendarUrl } from '../../lib/calendar';
 type Route =
   /** iPhone, iPad, Mac: the .ics file opens in Calendar ("Add to Calendar"). */
   | { kind: 'file' }
-  /** Android and other computers: Google Calendar's filled-in form (it syncs to the phone's calendar). */
+  /**
+   * Samsung phones: the .ics file is downloaded and opens in Samsung Calendar. Unlike Google Maps,
+   * no calendar app takes over web links, and browsers don't let a page start the calendar's
+   * "new event" screen itself — the calendar file is the one way from a page into the app.
+   */
+  | { kind: 'download' }
+  /** Other Android phones and computers: Google Calendar's filled-in form (it syncs to the phone's calendar). */
   | { kind: 'google' }
   /** An app's built-in browser (Messenger, Instagram…): it can't reach the calendar, so guide the guest out. */
   | { kind: 'in-app'; browser: string };
+
+/** Samsung Internet, or a Samsung model ("SM-…") in the browser's description. */
+const SAMSUNG = /SamsungBrowser|SAMSUNG|\bSM-[A-Z0-9]/i;
+
+interface UserAgentData {
+  getHighEntropyValues(hints: string[]): Promise<{ model?: string }>;
+}
+
+/**
+ * Chrome no longer names the phone model in its description (it says "K"); it tells it
+ * only when asked (User-Agent Client Hints). Samsung models all start with "SM-".
+ */
+async function isSamsungPhone(): Promise<boolean> {
+  if (SAMSUNG.test(navigator.userAgent)) return true;
+  const data = (navigator as Navigator & { userAgentData?: UserAgentData }).userAgentData;
+  try {
+    const { model = '' } = (await data?.getHighEntropyValues(['model'])) ?? {};
+    return /^SM-/i.test(model);
+  } catch {
+    return false;
+  }
+}
 
 function calendarRoute(): Route {
   const ua = navigator.userAgent;
@@ -24,6 +52,7 @@ function calendarRoute(): Route {
     (ios && !/Safari\//.test(ua));
   if (inApp) return { kind: 'in-app', browser: ios ? 'Safari' : 'Chrome' };
   if (ios || /Macintosh/.test(ua)) return { kind: 'file' };
+  if (android && SAMSUNG.test(ua)) return { kind: 'download' };
   return { kind: 'google' };
 }
 
@@ -38,14 +67,26 @@ const BUTTON =
 /**
  * "Add to calendar": the wedding — date, time, the church as location, both venues with
  * their addresses and map links in the notes — goes into the guest's own calendar, by the
- * route this device supports (see `calendarRoute`).
+ * route this device supports (see `Route`).
  */
 export function CalendarButton() {
   const { labels, messages } = wedding;
-  const [route] = useState(calendarRoute);
+  const [route, setRoute] = useState(calendarRoute);
   const [hint, setHint] = useState('');
 
   const hintRef = useRef<HTMLParagraphElement>(null);
+
+  // Chrome on a Samsung phone only says it is one when asked — long before the guest reaches the end.
+  useEffect(() => {
+    if (route.kind !== 'google' || !/Android/.test(navigator.userAgent)) return;
+    let active = true;
+    isSamsungPhone().then((samsung) => {
+      if (active && samsung) setRoute({ kind: 'download' });
+    });
+    return () => {
+      active = false;
+    };
+  }, [route.kind]);
 
   // The hint appears below the last line of the page: bring it into view.
   useEffect(() => {
@@ -82,6 +123,18 @@ export function CalendarButton() {
     <div className="flex flex-col items-center">
       {route.kind === 'file' && (
         <a href={`./${CALENDAR_FILE}`} type="text/calendar" className={BUTTON}>
+          {content}
+        </a>
+      )}
+      {route.kind === 'download' && (
+        <a
+          href={`./${CALENDAR_FILE}`}
+          download={CALENDAR_FILE}
+          type="text/calendar"
+          className={BUTTON}
+          // The file lands in the browser's downloads; say where to open it.
+          onClick={() => setHint(messages.calendarDownloaded.replace('{file}', CALENDAR_FILE))}
+        >
           {content}
         </a>
       )}

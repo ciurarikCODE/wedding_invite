@@ -48,7 +48,8 @@ Each venue gets a universal Google Maps link. It opens the Google Maps **app** o
 The last button of the invitation puts the wedding into the guest's own calendar: start at the ceremony (`ceremony.time`), end at `calendar.endTime`, the church as the location, and both venues with their times, addresses and map links in the notes, plus the reply-by line and two reminders (the day before, two hours before). Everything comes from the config file; nothing needs editing by hand.
 
 - **iPhone, iPad, Mac** — the build publishes the event as `nunta.ics` (made from the config by `vite.config.ts`), which Safari opens straight in Calendar ("Add to Calendar").
-- **Android and other computers** — Google Calendar's new-event form opens already filled in; once saved, it shows in the phone's calendar.
+- **Samsung phones** (Chrome or Samsung Internet) — the button downloads the same `nunta.ics`, which opens in Samsung Calendar ("Open" on the download, then save); a line under the button says so. Unlike Google Maps, no calendar app takes over web links, and browsers don't let a page open the calendar's new-event screen directly, so the file is the one way into the phone's own calendar app. Chrome no longer names the phone model in its user agent, so the model ("SM-…") is asked for through User-Agent Client Hints.
+- **Other Android phones and computers** — Google Calendar's new-event form opens already filled in (most of these phones use Google Calendar, which cannot open .ics files); once saved, it shows in the phone's calendar.
 - **Apps' built-in browsers** (Messenger, Instagram, Facebook) can't reach the phone's calendar. There, the button copies the invitation link and asks the guest to open it in Safari or Chrome.
 
 ### Time zone
