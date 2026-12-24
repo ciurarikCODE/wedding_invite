@@ -17,6 +17,7 @@
  *    • the church photograph — photos/church/church.jpg is an Unsplash stand-in,
  *      and its `alt` text describes that stand-in, not the real church
  *    • countdownTime: the countdown currently ends at 07:00, not at the ceremony
+ *    • analytics: the statistics sheet's address (optional — empty means no statistics)
  */
 
 // ── Types ────────────────────────────────────────────────────────────────────
@@ -28,6 +29,11 @@ export interface ImageRef {
   alt: string;
   /** CSS object-position — keeps faces / subject in frame when cropped. */
   position?: string;
+  /**
+   * Frame the photograph closer, e.g. 1.2 = 20% closer (the edges are cut), towards `position`.
+   * The original file stays as it is.
+   */
+  zoom?: number;
 }
 
 export interface MapsLocation {
@@ -101,15 +107,13 @@ export interface WeddingConfig {
     artist: string;
   };
   /**
-   * Visit statistics with Umami Cloud (free, no cookies, so no consent banner needed): how many
-   * people opened the link and the invitation, how far they scrolled, which buttons they tapped.
-   * Leave `umamiWebsiteId` empty for no statistics. Setup: README → Statistics.
+   * Visit statistics in your own Google Sheet: how many people opened the link and the
+   * invitation, how far they scrolled, which buttons they tapped. Leave `endpoint` empty for no
+   * statistics. Setup: README → Statistics (the sheet's script is stats/statistici.gs).
    */
   analytics: {
-    /** The "Website ID" from Umami (Settings → Websites → Edit), e.g. "4f8c1f0e-…". */
-    umamiWebsiteId: string;
-    /** Only for a self-hosted Umami; defaults to Umami Cloud's script. */
-    scriptUrl?: string;
+    /** The sheet script's "Web app" URL (Apps Script → Deploy), ending in /exec. */
+    endpoint: string;
   };
   ceremony: Venue;
   reception: Venue;
@@ -234,8 +238,8 @@ export const wedding: WeddingConfig = {
   },
 
   analytics: {
-    // TODO: paste the Website ID from Umami Cloud here (README → Statistics). Empty = off.
-    umamiWebsiteId: '',
+    // TODO: paste the statistics sheet's Web app URL here (README → Statistics). Empty = off.
+    endpoint: '',
   },
 
   ceremony: {
@@ -289,6 +293,8 @@ export const wedding: WeddingConfig = {
       alt: 'Mirii pășesc pe iarbă, în lumina soarelui, privindu-se zâmbitori; el o ține de mijloc, ea ține un buchet de flori albe',
       // The couple stands in the lower half: keep their feet in the arch, trim a little sky.
       position: '50% 62%',
+      // The couple's request: about 15–20% closer.
+      zoom: 1.3,
     },
     linkPreviewAlt: 'Un plic alb, legat cu o fundă din satin de culoarea șampaniei',
   },

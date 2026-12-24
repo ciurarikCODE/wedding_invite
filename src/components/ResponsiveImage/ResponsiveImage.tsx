@@ -22,6 +22,9 @@ export function ResponsiveImage({ image, sizes, priority = false, alt, style, ..
 
   const imgStyle: CSSProperties = {
     objectPosition: position,
+    // Closer framing without touching the original: enlarged towards the same focus point,
+    // cut by the frame (which must clip its overflow).
+    ...(image.zoom && image.zoom !== 1 && { scale: String(image.zoom), transformOrigin: position }),
     ...(meta?.placeholder && {
       backgroundImage: `url("${meta.placeholder}")`,
       backgroundSize: 'cover',

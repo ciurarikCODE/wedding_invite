@@ -17,6 +17,7 @@ export function FinalMessage() {
   const root = useRef<HTMLElement>(null);
   const { images, messages, labels } = wedding;
   const [rsvpBefore, rsvpAfter = ''] = messages.rsvp.split('{date}');
+  const closingZoom = images.closing.zoom ?? 1;
 
   useScrollMotion(root, () => {
     revealOnScroll('[data-reveal]');
@@ -65,7 +66,8 @@ export function FinalMessage() {
           <div data-final-photo className="h-full w-full will-change-transform">
             <ResponsiveImage
               image={images.closing}
-              sizes="(min-width: 1024px) 27rem, (min-width: 640px) 24rem, 80vw"
+              // Framed closer (zoom) = drawn larger than the arch: ask for a sharper file to match.
+              sizes={`(min-width: 1024px) calc(27rem * ${closingZoom}), (min-width: 640px) calc(24rem * ${closingZoom}), calc(80vw * ${closingZoom})`}
               className="h-full w-full object-cover"
             />
           </div>

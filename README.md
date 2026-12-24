@@ -32,7 +32,7 @@ Every detail lives in **[`src/config/wedding.config.ts`](src/config/wedding.conf
 | Parents and godparents (named before the church) | `family` |
 | Calendar event: its name, when it ends | `calendar` |
 | Background music (file, title, artist) | `music` |
-| Visit statistics (Umami Website ID) | `analytics` |
+| Visit statistics (your Google Sheet's address) | `analytics` |
 | Photographs and their crop focus | `images`, `ceremony.image`, `reception.image` |
 | All texts (intro, closing, interludes…) | `messages` |
 | Interface labels (Days, Hours, Open invitation…) | `labels` |
@@ -131,30 +131,37 @@ Delete the `music` block for no music at all (the button disappears with it).
 
 ## Statistics
 
-How many guests opened the link, opened the invitation, how far they read and which buttons they tapped — with [Umami Cloud](https://cloud.umami.is): its free plan is plenty for a wedding, it sets no cookies (so no consent banner), and guests' names from personal links (`?to=…`) are never sent.
+How many guests opened the link, opened the invitation, how far they read and which buttons they tapped, written to **your own Google Sheet**. No outside statistics service is involved, nothing is paid, and nobody else sees the data. Each event becomes a row in the sheet's **Vizite** tab, and a **Rezumat** tab adds them up by itself. The receiving script is [`stats/statistici.gs`](stats/statistici.gs). It lives in the repository only; it is not published with the site.
 
-**Setup (once):**
+**Setup (once, about 5 minutes):**
 
-1. Create a free account at [cloud.umami.is](https://cloud.umami.is).
-2. *Add website*: any name, and the site's domain (e.g. `name.github.io`).
-3. Copy its **Website ID** (Settings → Websites → Edit) into `analytics.umamiWebsiteId` in the config, then commit and push.
-4. On each of your own phones and computers, open the invitation once with `?fara-statistici` at the end of the link (e.g. `https://name.github.io/wedding/?fara-statistici`): that browser is left out of the statistics from then on (`?cu-statistici` counts it again). Statistics are also never collected on `localhost`, your home network or `npm run dev`.
+1. Create a new Google Sheet ([sheets.new](https://sheets.new)) and name it, e.g. *Statistici nuntă*.
+2. **Extensions → Apps Script.** Delete the sample code, paste the whole of `stats/statistici.gs`, and save (the disk icon).
+3. In the toolbar, choose the function **`setup`** and click **Run**. Google asks for permission the first time: choose your account → *Advanced* → *Go to … (unsafe)* → *Allow*. The warning appears because the script is your own and unverified. It can touch only this spreadsheet. The **Rezumat** and **Vizite** tabs appear.
+4. **Deploy → New deployment →** the gear icon → **Web app**. Set *Execute as*: **Me** and *Who has access*: **Anyone**, then click **Deploy**. Copy the **Web app URL**, which ends in `/exec`. To check it, open that address in a browser: it should say "Statisticile invitației funcționează."
+5. Paste the URL into `analytics.endpoint` in the config, then commit and push.
+6. On each of your own phones and computers, open the invitation once with `?fara-statistici` at the end of the link (e.g. `https://name.github.io/wedding/?fara-statistici`). That browser is left out of the statistics from then on; `?cu-statistici` counts it again. Statistics are also never collected on `localhost`, your home network or `npm run dev`.
 
-**What you see in Umami:**
+If the times in the sheet are off by an hour or two, set *File → Settings → Time zone* to Bucharest. After editing the script, use *Deploy → Manage deployments → Edit (pencil) → Version: New version* so the URL stays the same. A new deployment would get a new URL.
 
-- **Visitors / Views** — people who opened the link (link-preview robots of WhatsApp or Messenger are not counted).
-- **Events** — each one counted at most once per visit, so a number of events is a number of visits:
+**What you see in "Rezumat":**
+
+- **Parcurs**: the path through the invitation, step by step. For each step, *Persoane* counts the phones or computers that reached it (a guest who opens the link twice is one person), *Vizite* counts how many times, and *%* is the share of everyone who opened the link.
+- **Butoane**: the same counts for the Maps, calendar and music buttons.
+- **Adaugă în calendar, de pe**: which way the calendar was opened (iPhone / Mac, Samsung, Google Calendar, an app's built-in browser).
+- **Dispozitiv** (iPhone, Android, iPad, computer) and **Ziua** (links opened per day), to the right.
 
 | Event | When |
 | --- | --- |
+| `Link deschis` | the page loaded (search-engine robots and link previews are not counted) |
 | `Invitație deschisă` | the guest tapped the ribbon |
 | `A ajuns la: părinți și nași` / `biserica` / `restaurantul` / `final` | that part of the invitation was well on screen |
 | `A derulat până jos` | the very end (the calendar button) was in view |
 | `Google Maps: biserica` / `Google Maps: restaurantul` | the venue's Maps button |
-| `Adaugă în calendar` | the calendar button; its property `mod` says how (iPhone / Mac, Samsung, Google Calendar, an app's built-in browser) |
+| `Adaugă în calendar` | the calendar button (the *Detalii* column says how it opened) |
 | `Muzică oprită` / `Muzică pornită` | the music button |
 
-For the path from the link to the end, create a **Funnel** report (Reports → Funnel) with the steps: page view `/` → `Invitație deschisă` → `A ajuns la: biserica` → `A derulat până jos`. Event names live in `src/lib/analytics.ts`.
+Each event is counted at most once per visit. A **Vizite** row holds the time, a visitor code, a visit code, the event, a detail and the kind of device. The visitor code is random and kept only in the guest's browser. Nothing else is sent: never the name from a personal link (`?to=…`), no cookies, no IP address in the sheet. Event names live in `src/lib/analytics.ts`. If you rename one, rename it in the script too and run `setup` again: that redraws *Rezumat* and keeps the rows.
 
 ## Personal links for each guest
 
@@ -186,6 +193,7 @@ public/images/              optimised photos, paper texture
 public/video/               the opening film, its first and last frames
 public/audio/               the background music (see Background music)
 scripts/optimize-images.mjs image pipeline (sharp)
+stats/statistici.gs         the statistics sheet's script (pasted into Google Apps Script, not published)
 src/
   config/wedding.config.ts  ← every wedding detail
   animations/

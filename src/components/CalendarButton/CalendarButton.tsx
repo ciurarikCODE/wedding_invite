@@ -116,7 +116,7 @@ export function CalendarButton() {
     </span>
   );
 
-  const count = () => track(EVENTS.calendar, { mod: ROUTE_LABEL[route.kind] });
+  const count = () => track(EVENTS.calendar, ROUTE_LABEL[route.kind]);
 
   const guideOut = async () => {
     count();
