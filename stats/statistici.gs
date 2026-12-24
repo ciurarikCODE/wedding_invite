@@ -121,17 +121,19 @@ function visitsSheet(book) {
 /** Draws "Rezumat": the journey and the buttons, then calendar, devices and days side by side. */
 function buildSummary(sheet) {
   sheet.clear();
+  const fx = formulaBuilder(sheet);
   sheet.getRange('A1').setValue('Statistici invitație').setFontSize(14).setFontWeight('bold');
   sheet
     .getRange('A2')
     .setValue('Se calculează singur din fila „Vizite”. Persoane = telefoane sau calculatoare diferite; vizite = de câte ori s-a deschis linkul.')
     .setFontColor('#777777');
 
-  let row = table(sheet, FIRST_ROW - 1, 'Parcurs', JOURNEY);
-  row = table(sheet, row + 1, 'Butoane', BUTTONS);
+  let row = table(sheet, fx, FIRST_ROW - 1, 'Parcurs', JOURNEY);
+  row = table(sheet, fx, row + 1, 'Butoane', BUTTONS);
 
   breakdown(
     sheet,
+    fx,
     sheet.getRange(row + 1, 1),
     ['Adaugă în calendar, de pe', 'Vizite'],
     "select E, count(D) where D = 'Adaugă în calendar' group by E order by count(D) desc label E '', count(D) ''",
@@ -139,6 +141,7 @@ function buildSummary(sheet) {
   );
   breakdown(
     sheet,
+    fx,
     sheet.getRange('F4'),
     ['Dispozitiv', 'Vizite'],
     "select F, count(D) where D = 'Link deschis' group by F order by count(D) desc label F '', count(D) ''",
@@ -146,6 +149,7 @@ function buildSummary(sheet) {
   );
   breakdown(
     sheet,
+    fx,
     sheet.getRange('I4'),
     ['Ziua', 'Linkuri deschise'],
     "select toDate(A), count(D) where D = 'Link deschis' group by toDate(A) order by toDate(A) label toDate(A) '', count(D) ''",
@@ -156,8 +160,22 @@ function buildSummary(sheet) {
   [280, 90, 80, 120, 24, 150, 70, 24, 110, 120].forEach((width, i) => sheet.setColumnWidth(i + 1, width));
 }
 
+/**
+ * Formulas are read the way the spreadsheet's language writes them: "SUM(1, 2)" in English,
+ * "SUM(1; 2)" in Romanian, German… (where the comma is the decimal mark). Tries the comma in a
+ * cell, then returns a builder of `NAME(argument, …)` with whichever separator works there.
+ */
+function formulaBuilder(sheet) {
+  const probe = sheet.getRange('A1');
+  probe.setFormula('=IFERROR(NA(), "da")');
+  SpreadsheetApp.flush();
+  const separator = probe.getDisplayValue() === 'da' ? ', ' : '; ';
+  probe.clearContent();
+  return (name, ...args) => `${name}(${args.join(separator)})`;
+}
+
 /** A heading, then per event: people who did it, visits in which it happened, share of people. */
-function table(sheet, headingRow, title, events) {
+function table(sheet, fx, headingRow, title, events) {
   sheet
     .getRange(headingRow, 1, 1, 4)
     .setValues([[title, 'Persoane', 'Vizite', '% din persoane']])
@@ -167,9 +185,9 @@ function table(sheet, headingRow, title, events) {
     sheet.getRange(r, 1).setValue(event);
     sheet.getRange(r, 2, 1, 3).setFormulas([
       [
-        `=COUNTUNIQUEIFS(${VISITS}!$B$2:$B, ${VISITS}!$D$2:$D, $A${r})`,
-        `=COUNTIF(${VISITS}!$D$2:$D, $A${r})`,
-        `=IFERROR(B${r} / $B$${FIRST_ROW}, 0)`,
+        '=' + fx('COUNTUNIQUEIFS', `${VISITS}!$B$2:$B`, `${VISITS}!$D$2:$D`, `$A${r}`),
+        '=' + fx('COUNTIF', `${VISITS}!$D$2:$D`, `$A${r}`),
+        '=' + fx('IFERROR', `B${r} / $B$${FIRST_ROW}`, '0'),
       ],
     ]);
   });
@@ -178,9 +196,9 @@ function table(sheet, headingRow, title, events) {
 }
 
 /** A heading over a QUERY of the "Vizite" columns `columns` that spills down by itself. */
-function breakdown(sheet, at, headings, query, columns) {
+function breakdown(sheet, fx, at, headings, query, columns) {
   sheet.getRange(at.getRow(), at.getColumn(), 1, 2).setValues([headings]).setFontWeight('bold');
   sheet
     .getRange(at.getRow() + 1, at.getColumn())
-    .setFormula(`=IFERROR(QUERY(${VISITS}!${columns}, "${query}", 0), "încă nimic")`);
+    .setFormula('=' + fx('IFERROR', fx('QUERY', `${VISITS}!${columns}`, `"${query}"`, '0'), '"încă nimic"'));
 }
