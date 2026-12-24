@@ -239,7 +239,7 @@ export const wedding: WeddingConfig = {
 
   analytics: {
     // The statistics sheet's Web app URL (README → Statistics). Empty = off.
-    endpoint: 'https://script.google.com/macros/s/AKfycbxUCG0BgZwQtOVFK4JECC-iTm8epv_bC9NTRbntGMakcR6tBFhzq0LAAi7euDX7Gb8a_w/exec',
+    endpoint: 'https://script.google.com/macros/s/AKfycbzn_9U7nrWGeToGPrZZLEv7kypxxYpO97NPOPGXH5HAy25yfZiVjpuVjTsy4eeJsa0/exec',
   },
 
   ceremony: {
