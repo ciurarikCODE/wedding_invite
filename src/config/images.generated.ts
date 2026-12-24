@@ -25,14 +25,15 @@ export const generatedImages: Record<string, GeneratedImage> = {
     "placeholder": "data:image/webp;base64,UklGRnwAAABXRUJQVlA4IHAAAABQBQCdASoUABsAPu1qr1CppaQiqAqpMB2JZwDDrBEluhBkoOffk8YO5ifq9WfhROLIqAAA/u6H4t6Kgd9Do1xmh9wEeRCfcwq3d3c4mqB9b5/V4HTN0oRdym2xDQ+SKB83LhfY3hTb6Y7KBtRqkcAA"
   },
   "couple/embrace": {
-    "width": 1066,
-    "height": 1600,
+    "width": 1600,
+    "height": 2400,
     "widths": [
       480,
       828,
-      1066
+      1200,
+      1600
     ],
-    "placeholder": "data:image/webp;base64,UklGRpAAAABXRUJQVlA4IIQAAAAwBQCdASoUAB4APu1mq1AppSOisBgIATAdiUAYVnHYo/tZBQIzW76wEUNhywcwd3H0AAD+65PkCJAFKa5vxu9FEte5k+WBP7KsEQPjcBp3slh/uiasVRLpQCP3ZNIkPZsSi3xEXZC2XW2OpvfHd7S9pWmdt9U829YP/XGeGiijwWxwAAA="
+    "placeholder": "data:image/webp;base64,UklGRooAAABXRUJQVlA4IH4AAABQBQCdASoUAB4APt1Ypk2opSOiN/qoARAbiUAYmwPSZ78rO2UmynBIWbCht+IShVIOOwAA/BS+1y6xBvmRbmOkCPsnS2VX4ZoQYydnX5+X6ejkv5JECTSaDHuEQkeff9RVROVqppksckaUVS/OzBSY/jqNeOxg1l+z9/AAAAA="
   },
   "couple/hero": {
     "width": 3200,

@@ -100,6 +100,17 @@ export interface WeddingConfig {
     title: string;
     artist: string;
   };
+  /**
+   * Visit statistics with Umami Cloud (free, no cookies, so no consent banner needed): how many
+   * people opened the link and the invitation, how far they scrolled, which buttons they tapped.
+   * Leave `umamiWebsiteId` empty for no statistics. Setup: README → Statistics.
+   */
+  analytics: {
+    /** The "Website ID" from Umami (Settings → Websites → Edit), e.g. "4f8c1f0e-…". */
+    umamiWebsiteId: string;
+    /** Only for a self-hosted Umami; defaults to Umami Cloud's script. */
+    scriptUrl?: string;
+  };
   ceremony: Venue;
   reception: Venue;
   /**
@@ -222,6 +233,11 @@ export const wedding: WeddingConfig = {
     artist: 'Alex Warren',
   },
 
+  analytics: {
+    // TODO: paste the Website ID from Umami Cloud here (README → Statistics). Empty = off.
+    umamiWebsiteId: '',
+  },
+
   ceremony: {
     title: 'Cununia religioasă',
     name: 'Biserica Tăierea Capului Sfântului Ioan Botezătorul din Vaslui', // TODO: real church
@@ -270,8 +286,9 @@ export const wedding: WeddingConfig = {
     },
     closing: {
       src: 'couple/embrace',
-      alt: 'Mirele o sărută pe frunte pe mireasă, care închide ochii',
-      position: '50% 32%',
+      alt: 'Mirii pășesc pe iarbă, în lumina soarelui, privindu-se zâmbitori; el o ține de mijloc, ea ține un buchet de flori albe',
+      // The couple stands in the lower half: keep their feet in the arch, trim a little sky.
+      position: '50% 62%',
     },
     linkPreviewAlt: 'Un plic alb, legat cu o fundă din satin de culoarea șampaniei',
   },

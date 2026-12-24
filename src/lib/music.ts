@@ -15,6 +15,7 @@
 import { useSyncExternalStore } from 'react';
 import { gsap } from '../animations/gsap';
 import { wedding } from '../config/wedding.config';
+import { EVENTS, track } from './analytics';
 import { coupleTitle } from './wedding';
 
 export interface MusicState {
@@ -207,8 +208,10 @@ export function toggleMusic() {
   if (state.on) {
     remember(false);
     pause();
+    track(EVENTS.musicOff);
   } else {
     remember(true);
     play();
+    track(EVENTS.musicOn);
   }
 }

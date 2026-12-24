@@ -4,6 +4,7 @@ import { MusicToggle } from './components/MusicToggle/MusicToggle';
 import { RibbonInvitation } from './components/RibbonInvitation/RibbonInvitation';
 import { SectionTransition } from './components/SectionTransition/SectionTransition';
 import { wedding } from './config/wedding.config';
+import { EVENTS, track, trackReading } from './lib/analytics';
 import { beginMusic } from './lib/music';
 import { Church } from './sections/Church/Church';
 import { FinalMessage } from './sections/FinalMessage/FinalMessage';
@@ -31,6 +32,8 @@ export default function App() {
     if (sceneMounted) return;
     document.getElementById('intro-title')?.focus({ preventScroll: true });
     ScrollTrigger.refresh();
+    // From here the guest reads on: count how far they get.
+    return trackReading();
   }, [sceneMounted]);
 
   // Webfonts change line breaks; re-measure scroll positions once they are in.
@@ -42,13 +45,18 @@ export default function App() {
     };
   }, []);
 
+  /** Inside the guest's tap on the ribbon: the music starts (browsers allow it now) and the opening is counted. */
+  const handleOpen = useCallback(() => {
+    beginMusic();
+    track(EVENTS.opened);
+  }, []);
   const handleReveal = useCallback(() => setRevealed(true), []);
   const handleDone = useCallback(() => setSceneMounted(false), []);
 
   return (
     <>
       {sceneMounted && (
-        <RibbonInvitation heroMediaRef={heroMediaRef} onOpen={beginMusic} onReveal={handleReveal} onDone={handleDone} />
+        <RibbonInvitation heroMediaRef={heroMediaRef} onOpen={handleOpen} onReveal={handleReveal} onDone={handleDone} />
       )}
 
       {/* Always on screen, over the opening scene too. */}

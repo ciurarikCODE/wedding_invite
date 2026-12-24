@@ -30,6 +30,11 @@ const OG_SIZE = { width: 1200, height: 630 };
 // width fills the screen (HERO_SIZES), so phones ask for ~3× the screen's width. They are
 // made only from sources at least that wide.
 const WIDTHS = [480, 828, 1200, 1600, 2000, 2600, 3200];
+/**
+ * Photographs never shown large stop sooner. The closing photograph sits in an arch at most
+ * 27rem wide (phones: 80vw at 3× density, plus its slow 1.12 scroll zoom) — 1600 px is plenty.
+ */
+const MAX_WIDTH = { 'couple/embrace': 1600 };
 const ENCODERS = {
   avif: (img) => img.avif({ quality: 52, effort: 6, chromaSubsampling: '4:2:0' }),
   webp: (img) => img.webp({ quality: 78, effort: 5, smartSubsample: true }),
@@ -67,7 +72,7 @@ for await (const file of walk(SRC_DIR)) {
   const [width, height] = orientation && orientation >= 5 ? [rawH, rawW] : [rawW, rawH];
 
   // Every size below the largest one, which is the photograph's own width or the largest size.
-  const largest = Math.min(width, WIDTHS.at(-1));
+  const largest = Math.min(width, MAX_WIDTH[key] ?? WIDTHS.at(-1));
   const widths = [...WIDTHS.filter((w) => w < largest), largest];
 
   await mkdir(path.join(OUT_DIR, path.dirname(key)), { recursive: true });

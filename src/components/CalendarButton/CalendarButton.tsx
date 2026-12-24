@@ -1,6 +1,7 @@
 import { CalendarPlus } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { wedding } from '../../config/wedding.config';
+import { EVENTS, track } from '../../lib/analytics';
 import { CALENDAR_FILE, googleCalendarUrl } from '../../lib/calendar';
 
 type Route =
@@ -56,6 +57,14 @@ function calendarRoute(): Route {
   return { kind: 'google' };
 }
 
+/** How each route is named in the visit statistics ("Adaugă în calendar" → mod). */
+const ROUTE_LABEL: Record<Route['kind'], string> = {
+  file: 'iPhone / Mac',
+  download: 'Samsung',
+  google: 'Google Calendar',
+  'in-app': 'browserul unei aplicații',
+};
+
 /** The invitation's address, without the guest's name (?to=…), for the event's notes. */
 const invitationAddress = () =>
   /^https?:$/.test(location.protocol) ? `${location.origin}${location.pathname}` : undefined;
@@ -107,7 +116,10 @@ export function CalendarButton() {
     </span>
   );
 
+  const count = () => track(EVENTS.calendar, { mod: ROUTE_LABEL[route.kind] });
+
   const guideOut = async () => {
+    count();
     let copied = false;
     try {
       await navigator.clipboard.writeText(location.href);
@@ -122,7 +134,7 @@ export function CalendarButton() {
   return (
     <div className="flex flex-col items-center">
       {route.kind === 'file' && (
-        <a href={`./${CALENDAR_FILE}`} type="text/calendar" className={BUTTON}>
+        <a href={`./${CALENDAR_FILE}`} type="text/calendar" className={BUTTON} onClick={count}>
           {content}
         </a>
       )}
@@ -133,13 +145,22 @@ export function CalendarButton() {
           type="text/calendar"
           className={BUTTON}
           // The file lands in the browser's downloads; say where to open it.
-          onClick={() => setHint(messages.calendarDownloaded.replace('{file}', CALENDAR_FILE))}
+          onClick={() => {
+            count();
+            setHint(messages.calendarDownloaded.replace('{file}', CALENDAR_FILE));
+          }}
         >
           {content}
         </a>
       )}
       {route.kind === 'google' && (
-        <a href={googleCalendarUrl(invitationAddress())} target="_blank" rel="noopener noreferrer" className={BUTTON}>
+        <a
+          href={googleCalendarUrl(invitationAddress())}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={BUTTON}
+          onClick={count}
+        >
           {content}
           <span className="sr-only"> ({labels.opensGoogleCalendar})</span>
         </a>

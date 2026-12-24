@@ -32,6 +32,7 @@ Every detail lives in **[`src/config/wedding.config.ts`](src/config/wedding.conf
 | Parents and godparents (named before the church) | `family` |
 | Calendar event: its name, when it ends | `calendar` |
 | Background music (file, title, artist) | `music` |
+| Visit statistics (Umami Website ID) | `analytics` |
 | Photographs and their crop focus | `images`, `ceremony.image`, `reception.image` |
 | All texts (intro, closing, interludes…) | `messages` |
 | Interface labels (Days, Hours, Open invitation…) | `labels` |
@@ -127,6 +128,33 @@ ffmpeg -i song.m4a -map 0:a -map_metadata -1 \
 For a classical or other very dynamic recording, add `acompressor=threshold=-30dB:ratio=1.8:attack=80:release=900:knee=6,` before `loudnorm` so its quiet passages still carry on a phone's speaker. Never leave the original (video) file in `public/`: everything there is published with the site.
 
 Delete the `music` block for no music at all (the button disappears with it).
+
+## Statistics
+
+How many guests opened the link, opened the invitation, how far they read and which buttons they tapped — with [Umami Cloud](https://cloud.umami.is): its free plan is plenty for a wedding, it sets no cookies (so no consent banner), and guests' names from personal links (`?to=…`) are never sent.
+
+**Setup (once):**
+
+1. Create a free account at [cloud.umami.is](https://cloud.umami.is).
+2. *Add website*: any name, and the site's domain (e.g. `name.github.io`).
+3. Copy its **Website ID** (Settings → Websites → Edit) into `analytics.umamiWebsiteId` in the config, then commit and push.
+4. On each of your own phones and computers, open the invitation once with `?fara-statistici` at the end of the link (e.g. `https://name.github.io/wedding/?fara-statistici`): that browser is left out of the statistics from then on (`?cu-statistici` counts it again). Statistics are also never collected on `localhost`, your home network or `npm run dev`.
+
+**What you see in Umami:**
+
+- **Visitors / Views** — people who opened the link (link-preview robots of WhatsApp or Messenger are not counted).
+- **Events** — each one counted at most once per visit, so a number of events is a number of visits:
+
+| Event | When |
+| --- | --- |
+| `Invitație deschisă` | the guest tapped the ribbon |
+| `A ajuns la: părinți și nași` / `biserica` / `restaurantul` / `final` | that part of the invitation was well on screen |
+| `A derulat până jos` | the very end (the calendar button) was in view |
+| `Google Maps: biserica` / `Google Maps: restaurantul` | the venue's Maps button |
+| `Adaugă în calendar` | the calendar button; its property `mod` says how (iPhone / Mac, Samsung, Google Calendar, an app's built-in browser) |
+| `Muzică oprită` / `Muzică pornită` | the music button |
+
+For the path from the link to the end, create a **Funnel** report (Reports → Funnel) with the steps: page view `/` → `Invitație deschisă` → `A ajuns la: biserica` → `A derulat până jos`. Event names live in `src/lib/analytics.ts`.
 
 ## Personal links for each guest
 

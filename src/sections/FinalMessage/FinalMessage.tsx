@@ -93,7 +93,8 @@ export function FinalMessage() {
         </p>
 
         {/* The guest takes the day with them: date, time, places and map links in their own calendar. */}
-        <div data-reveal className="mt-10">
+        {/* data-track-end: reaching it counts as "scrolled to the end" (lib/analytics.ts). */}
+        <div data-reveal data-track-end className="mt-10">
           <CalendarButton />
         </div>
       </div>

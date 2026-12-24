@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { frameToFullBleed, parallax, printReveal, useScrollMotion } from '../../animations/scrollAnimations';
 import type { Venue } from '../../config/wedding.config';
+import type { EventName } from '../../lib/analytics';
 import { googleMapsUrl } from '../../lib/maps';
 import { venueDateTime } from '../../lib/wedding';
 import { ResponsiveImage } from '../ResponsiveImage/ResponsiveImage';
@@ -18,6 +19,8 @@ interface LocationSectionProps {
   align?: 'center' | 'start';
   /** The next section overlaps this one (the closing arch) — keep the details clear of it. */
   overlapBelow?: boolean;
+  /** Counted in the visit statistics when the Maps button is tapped. */
+  mapsEvent: EventName;
 }
 
 /** Venue names longer than this are set smaller so they stay a title, not a paragraph. */
@@ -28,7 +31,7 @@ const LONG_NAME = 30;
  * that melts into the night tone below, a soft vignette where the text sits, and the
  * venue details printed over it.
  */
-export function LocationSection({ id, venue, matte, align = 'center', overlapBelow = false }: LocationSectionProps) {
+export function LocationSection({ id, venue, matte, align = 'center', overlapBelow = false, mapsEvent }: LocationSectionProps) {
   const root = useRef<HTMLElement>(null);
   const titleId = `${id}-title`;
   const start = align === 'start';
@@ -127,7 +130,7 @@ export function LocationSection({ id, venue, matte, align = 'center', overlapBel
           ))}
 
           <div className="mt-8">
-            <MapsButton href={googleMapsUrl(venue)} venueName={venue.name} />
+            <MapsButton href={googleMapsUrl(venue)} venueName={venue.name} event={mapsEvent} />
           </div>
         </div>
       </div>
